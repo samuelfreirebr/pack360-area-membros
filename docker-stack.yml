@@ -1,0 +1,59 @@
+# ============================================================
+#  Stack do Portainer (Swarm): Pack 360 · área de membros + Generador 360.
+#  Portainer → Stacks → Add stack → Web editor → colar → Environment variables → Deploy.
+#
+#  Variáveis:
+#    SEGREDO_SESSAO     obrigatória: texto longo aleatório (assina o login)
+#    CAKTO_SECRET       obrigatória: o "secret" do webhook criado na Cakto
+#    OPENROUTER_API_KEY obrigatória: chave da IA do Generador
+#    TOKEN_ADMIN        opcional: libera /api/admin/importar e /api/admin/resumo (cabeçalho x-token)
+#    PRODUTOS_GERADOR   opcional: ids de produto/oferta da Cakto que liberam o Generador
+#                       (sem ela, libera quem comprou produto com "Generador" no nome)
+#    LIMITE_DIA_CLIENTE opcional (40) · TETO_DIA_GERAL opcional (300) · MODELO_IA opcional
+#
+#  Webhook da Cakto: https://gerador360.safeprivate.app/api/webhook/cakto
+#  A imagem vem do ghcr.io (Action a cada push na main). O volume guarda os compradores.
+# ============================================================
+services:
+  app:
+    image: ghcr.io/samuelfreirebr/pack360-area-membros:latest
+    networks:
+      - SamuelFreire_RedeInterna
+    environment:
+      - PORTA=3000
+      - PASTA_SITE=/app/site
+      - PASTA_DADOS=/dados
+      - NODE_ENV=production
+      - SEGREDO_SESSAO=${SEGREDO_SESSAO:?defina SEGREDO_SESSAO}
+      - CAKTO_SECRET=${CAKTO_SECRET:-}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - TOKEN_ADMIN=${TOKEN_ADMIN:-}
+      - PRODUTOS_GERADOR=${PRODUTOS_GERADOR:-}
+      - LIMITE_DIA_CLIENTE=${LIMITE_DIA_CLIENTE:-40}
+      - TETO_DIA_GERAL=${TETO_DIA_GERAL:-300}
+      - MODELO_IA=${MODELO_IA:-google/gemini-3.1-flash-lite-image}
+    volumes:
+      - pack360_dados:/dados
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          memory: 256M
+      placement:
+        constraints:
+          - node.role == manager
+      labels:
+        - traefik.enable=true
+        - traefik.docker.network=SamuelFreire_RedeInterna
+        - traefik.http.routers.gerador360.rule=Host(`gerador360.safeprivate.app`)
+        - traefik.http.routers.gerador360.entrypoints=websecure
+        - traefik.http.routers.gerador360.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.gerador360.service=gerador360
+        - traefik.http.services.gerador360.loadbalancer.server.port=3000
+
+volumes:
+  pack360_dados:
+
+networks:
+  SamuelFreire_RedeInterna:
+    external: true

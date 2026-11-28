@@ -1,0 +1,6 @@
+{
+  "name": "pack360-area-membros",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node servidor/servidor.js", "test": "node servidor/servidor.teste.js && node site/js/laser.teste.js" }
+}
