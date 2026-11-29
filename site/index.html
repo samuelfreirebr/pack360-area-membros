@@ -8,18 +8,19 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/icono.png">
 <link rel="apple-touch-icon" href="img/icono.png">
-<link rel="preload" as="image" href="img/emblema.png">
+<link rel="preload" as="image" href="img/carga-3d.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/area.css">
+<link rel="stylesheet" href="css/area.css?v=12">
 </head>
 <body>
 
 <!-- ============ CARREGANDO ============ -->
 <div class="carga" id="carga" role="status" aria-live="polite">
   <div>
-    <div class="anel" style="--t:150px"><svg viewBox="0 0 100 100"><circle class="trilho" cx="50" cy="50" r="46"/><circle class="arco" cx="50" cy="50" r="46"/></svg><img src="img/emblema.png" alt=""></div>
-    <p id="carga-txt">Cargando tu pack…</p><div class="pontos"><i></i><i></i><i></i></div>
+    <img class="carga__3d" src="img/carga-3d.webp" alt="" width="700" height="700">
+    <span class="wordmark wordmark--claro"><b>PACK<em>360</em></b><small>LÁSER PRO</small></span>
+    <p id="carga-txt">Cargando tu pack…</p><div class="carga__barra"><span></span></div>
   </div>
 </div>
 
@@ -29,7 +30,7 @@
     <img class="logo-login" src="img/logo.png" alt="Pack 360 Láser Pro" width="640" height="202">
     <form class="cartao-login" id="form-login" novalidate>
       <h1>Entra a tu Pack 360</h1>
-      <p>Usa el mismo correo con el que hiciste tu compra.</p>
+      <p>Usa el correo con el que hiciste tu compra.</p>
       <label class="rotulo" for="email">Tu correo</label>
       <input type="email" id="email" placeholder="tu@correo.com" autocomplete="email" inputmode="email" required>
       <button class="btn btn-verde btn-bloco" id="btn-entrar"><span>Entrar a mi pack</span></button>
@@ -55,6 +56,7 @@
     <header class="topo">
       <a class="marca marca--topo" href="#inicio" aria-label="Pack 360 Láser Pro, inicio"><span class="wordmark wordmark--p"><b>PACK<em>360</em></b><small>LÁSER PRO</small></span></a>
       <div class="trilha" id="trilha"></div>
+      <a class="pilula" id="pilula" hidden></a>
       <button class="busca-btn" id="abrir-busca" aria-label="Buscar"><span data-ico="busca"></span><span class="busca-btn__txt">Buscar temas, bonos, herramientas…</span><kbd>Ctrl K</kbd></button>
       <a class="topo__acao" href="#ayuda" data-ico="ayuda" aria-label="Ayuda"></a>
       <button class="topo__acao so-movel" data-sair aria-label="Salir"></button>
@@ -64,14 +66,16 @@
 
   <nav class="abas" id="abas" aria-label="Menú"></nav>
 
+  <dialog class="desb" id="desb" aria-label="Desbloquear"></dialog>
+
   <dialog class="busca" id="busca">
     <div class="busca__campo"><span data-ico="busca"></span><input type="search" id="busca-input" placeholder="¿Qué buscas? Ej.: fútbol, calculadora, Navidad" autocomplete="off" aria-label="Buscar"><button id="fechar-busca">Esc</button></div>
     <ul class="busca__lista" id="busca-lista" role="listbox"></ul>
   </dialog>
 </div>
 
-<script src="js/laser.js"></script>
-<script src="js/conteudo.js"></script>
-<script src="js/area.js"></script>
+<script src="js/laser.js?v=12"></script>
+<script src="js/conteudo.js?v=12"></script>
+<script src="js/area.js?v=12"></script>
 </body>
 </html>

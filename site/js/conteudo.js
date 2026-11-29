@@ -9,9 +9,13 @@ const CONTEUDO = {
 
   // Generador 360 (upsell). checkout = link da Cakto para quem ainda não comprou.
   generador: {
-    preco: "US$ 19,90",
+    preco: "US$ 19,90", precoDe: "US$ 39,90",  // precoDe: valor anterior (riscado). CONFIRMAR
     checkout: "https://orbita-laser-360.vercel.app/bienvenido",
   },
+
+  // Combo "Todo desbloqueado" (Generador + ferramentas que faltam). checkout "" = produto ainda não criado na Cakto.
+  combo: { preco: "US$ 24,90", checkout: "" },
+  garantia: "Pago único · acceso inmediato · garantía de 7 días",
 
   // Temas com imagem: [nome, id da pasta no Drive, imagem]
   temas: [
@@ -51,18 +55,18 @@ const CONTEUDO = {
   extras: [
     { chave: "calculadora", titulo: "Calculadora de Precios para Vasos Láser", chamada: "Sabe exactamente cuánto cobrar por cada vaso",
       texto: "Descubre en 1 minuto cuánto cobrar por cada vaso o termo grabado y cuánto vas a ganar al mes. Funciona en el celular y con la moneda de tu país.",
-      preco: "US$ 3,90", img: "bump-calculadora", link: "https://calculadora-precios-laser.vercel.app", checkout: "" },
+      preco: "US$ 3,90", precoDe: "US$ 9,90", banner: "banner-calculadora", arte: "extra-calculadora", img: "bump-calculadora", link: "https://calculadora-precios-laser.vercel.app", checkout: "" },
     { chave: "foto a grabado|mascota", titulo: "De foto a grabado: la mascota de tu cliente", chamada: "Graba la mascota de tus clientes en sus vasos",
       texto: "Tu cliente te manda la foto de su perro o su gato y tú la conviertes en un grabado que lo va a emocionar. Paso a paso, aunque no sepas diseñar.",
-      preco: "US$ 3,90", img: "bump-foto-a-grabado", link: "https://de-foto-a-grabado.vercel.app", checkout: "" },
+      preco: "US$ 3,90", precoDe: "US$ 9,90", banner: "banner-mascota", img: "bump-foto-a-grabado", link: "https://de-foto-a-grabado.vercel.app", checkout: "" },
     { chave: "fechas", titulo: "Pack Fechas Especiales", chamada: "Diseños listos para cada fecha que vende",
       texto: "Diseños 360° para Día de la Madre, Día del Padre, Día de la Mujer, San Valentín y graduaciones. Llega a cada fecha con el vaso listo para ofrecer.",
-      preco: "US$ 3,90", img: "bump-fechas", link: "https://pack-fechas-especiales.vercel.app", checkout: "" },
+      preco: "US$ 3,90", precoDe: "US$ 9,90", banner: "banner-fechas", img: "bump-fechas", link: "https://pack-fechas-especiales.vercel.app", checkout: "" },
     { chave: "mdf|madera", titulo: "+10.000 archivos para MDF y madera", chamada: "Sácale más provecho a tu láser con MDF y madera",
       texto: "Archivos listos para cortar y grabar en MDF y madera: cajas, mandalas, letreros y recuerdos. Compatibles con LightBurn y GRBL.",
-      preco: "US$ 3,90", img: "bump-mdf", link: "https://pack-mdf-10000.vercel.app", checkout: "" },
+      preco: "US$ 3,90", precoDe: "US$ 19,90", banner: "banner-mdf", img: "bump-mdf", link: "https://pack-mdf-10000.vercel.app", checkout: "" },
     { chave: "actualiza", titulo: "Actualizaciones exclusivas", chamada: "Recibe los diseños nuevos cada mes",
       texto: "Recibe los diseños nuevos que agregamos al pack cada mes y ten siempre temas frescos para ofrecer a tus clientes.",
-      preco: "US$ 2,90", img: "bump-actualizaciones", link: "", checkout: "" },
+      preco: "US$ 2,90", precoDe: "US$ 7,90", banner: "banner-actualizaciones", img: "bump-actualizaciones", link: "", checkout: "" },
   ],
 };

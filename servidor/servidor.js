@@ -24,6 +24,7 @@ const MODELO = ENV.MODELO_IA || 'google/gemini-3.1-flash-lite-image';
 // Ilimitado na oferta. Estes tetos só barram robô/abuso e gasto descontrolado.
 const LIMITE_DIA_CLIENTE = +ENV.LIMITE_DIA_CLIENTE || 40;
 const TETO_DIA_GERAL = +ENV.TETO_DIA_GERAL || 300; // ~US$ 10/dia no pior caso
+const PRUEBAS = +ENV.PRUEBAS_GRATIS || 3;           // diseños de prueba para quem não comprou o Generador
 const GERADOR = /generador/i;                       // nome do produto do upsell na Cakto
 const IDS_GERADOR = (ENV.PRODUTOS_GERADOR || '').split(',').map(s => s.trim()).filter(Boolean);
 
@@ -54,7 +55,7 @@ export function acesso(email) {
   const ped = Object.values(c.pedidos || {}).filter(p => ATIVO.has(p.status));
   if (!ped.length) return null;
   // produtos: nomes do que comprou (a área usa para liberar cada bump)
-  return { email: limpa(email), nome: c.nome || '', gerador: ped.some(p => p.gerador),
+  return { email: limpa(email), nome: c.nome || '', gerador: ped.some(p => p.gerador), usadas: c.geracoes?.total || 0, pruebas: PRUEBAS,
     produtos: [...new Set(ped.map(p => String(p.produto || '').toLowerCase()).filter(Boolean))] };
 }
 
@@ -155,7 +156,9 @@ async function rotas(req, res) {
   if (p === '/api/generar' && req.method === 'POST') {
     const a = sessao(req);
     if (!a) return json(res, 401, { erro: 'sesion' });
-    if (!a.gerador) return json(res, 403, { erro: 'sin-generador' });
+    // sem o Generador: só os diseños de prueba (o 1º limpo; os outros a área mostra com marca d'água)
+    // ponytail: a marca d'água é posta no navegador; quem souber abrir a rede vê a imagem limpa. Marca no servidor exige lib de imagem.
+    if (!a.gerador && (db.clientes[a.email].geracoes?.total || 0) >= PRUEBAS) return json(res, 403, { erro: 'sin-generador' });
     const { foto, formato } = JSON.parse(await lerCorpo(req, 6e6) || '{}');
     if (!/^data:image\/(jpeg|png|webp);base64,/.test(foto || '')) return json(res, 400, { erro: 'foto' });
     const c = db.clientes[a.email], g = c.geracoes ||= { total: 0, dia: '', hoje: 0 };
@@ -166,7 +169,7 @@ async function rotas(req, res) {
       const r = await gerarArte(foto, formato === '4:3' ? '4:3' : '3:4');
       g.hoje++; g.total++; db.dia.total++; salvar();
       console.log('gerado', a.email, r.custo);
-      return json(res, 200, { imagem: r.imagem });
+      return json(res, 200, { imagem: r.imagem, usadas: g.total });
     } catch (e) { console.error(e.message); return json(res, 502, { erro: 'ia' }); }
   }
 
@@ -198,7 +201,7 @@ async function rotas(req, res) {
   try {
     const dados = await fs.readFile(alvo);
     res.writeHead(200, { 'Content-Type': TIPOS[path.extname(alvo)] || 'application/octet-stream',
-      'Cache-Control': alvo.endsWith('.html') ? 'no-cache' : 'public, max-age=3600' });
+      'Cache-Control': 'no-cache' }); // sempre confere se mudou (imagens trocam com o mesmo nome)
     return res.end(dados);
   } catch { return json(res, 404, { erro: 'no-existe' }); }
 }
