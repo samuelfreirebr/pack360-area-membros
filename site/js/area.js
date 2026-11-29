@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 45; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 46; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -161,6 +161,11 @@ function irCheckout(foco) {
   if (alvo.checkout) location.href = alvo.checkout;
   else aviso(`El enlace de compra de "${x ? x.titulo : "Generador 360"}" estará disponible muy pronto.`);
 }
+// "Probar gratis" do topo: leva até o envio da foto e já abre a escolha
+document.addEventListener("click", e => {
+  if (!e.target.closest("[data-ir-teste]")) return;
+  $("#subir")?.scrollIntoView({ behavior: "smooth", block: "center" }); $("#arquivo")?.click();
+});
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-desbloquear]"); if (!b || !EU) return;
   e.preventDefault(); irCheckout(b.dataset.desbloquear);
@@ -317,7 +322,7 @@ const TELAS = {
     return `<section class="gera-hero"><img class="gera-hero__img" src="img/carga-copo.webp?v=${VER}" alt="">
       <div class="gera-hero__txt"><span class="gera-hero__marca">${ico("coroa")}Generador 360 · IA</span><h1>Tu foto, grabada en un vaso</h1>
         <p>${EU.gerador ? "Sube una foto y recibe el diseño listo para tu láser. Crea todos los que quieras." : "Sube una foto y mira gratis cómo queda grabada en el vaso."}</p></div>
-      ${EU.gerador ? "" : `<div class="gera-hero__oferta">${precoDePor(C.generador.precoDe, C.generador.preco, 1)}${btnComprar(C.generador, "Desbloquear sin límite")}<small>Pago único · diseños ilimitados</small></div>`}</section>
+      ${EU.gerador ? "" : `<div class="gera-hero__oferta">${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="gera-hero__botoes">${podeGerar() ? `<button type="button" class="btn btn-claro" data-ir-teste><span>Probar gratis</span><span class="btn__ico">${ico("subir")}</span></button>` : ""}${btnComprar(C.generador, "Desbloquear sin límite")}</div><small>Pago único · diseños ilimitados</small></div>`}</section>
     <div class="etapas" id="etapas"><div data-s="1"><i>1</i>Tu foto</div><hr><div data-s="2"><i>2</i>Genera</div><hr><div data-s="3"><i>3</i>${EU.gerador ? "Descarga" : "Míralo en el vaso"}</div></div>
       <div class="ferramenta" style="margin-top:14px">
         <section class="caixa"><div class="caixa__topo"><h2>Tu foto</h2></div>

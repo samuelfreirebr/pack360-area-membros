@@ -780,3 +780,14 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 .ad__foto { position: absolute; left: 8px; bottom: 8px; width: 32%; aspect-ratio: 4/5; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 2px #fff, 0 8px 20px rgba(0,0,0,.45); }
 .ad__foto img { width: 100%; height: 100%; object-fit: cover; }
 .ad__foto em { position: absolute; left: 4px; bottom: 4px; font: 600 10px var(--font); font-style: normal; background: rgba(7,15,29,.8); color: #fff; padding: 2px 6px; border-radius: 5px; }
+
+.gera-hero__botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+@media (max-width: 900px) {
+  .gera-hero { padding: 14px 14px 12px; gap: 6px; }
+  .gera-hero__img { width: 52px; }
+  .gera-hero h1 { font-size: 1.2rem; margin-top: 2px; }
+  .gera-hero p { font-size: 13px; margin-top: 2px; }
+  .gera-hero__oferta { gap: 6px; }
+  .gera-hero__botoes .btn { min-height: 40px; font-size: 14px; }
+  .etapas { display: none; }
+}
