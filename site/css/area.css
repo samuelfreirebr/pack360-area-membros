@@ -226,6 +226,8 @@ kbd { font: 600 10.5px var(--font); color: var(--muted); padding: 2px 6px; borde
 .slide__marca { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 12px; font-weight: 600; color: #9fd8ff; }
 .slide h2 { font-size: clamp(1.5rem, 3vw, 2.4rem); font-weight: 900; line-height: 1.05; max-width: 16ch; }
 .slide h2 em { font-style: normal; color: #5fd3ff; }
+.slide h2.h2-bump { font-size: clamp(1.4rem, 2.4vw, 2rem); max-width: 22ch; }
+.slide__sim { color: #fde68a !important; font-weight: 700; font-size: 14px !important; }
 .slide p { color: #b9c6da; font-size: var(--t-small); max-width: 42ch; }
 .slide__acoes { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
 .slide__preco { font-size: 13px; color: #b9c6da; }
