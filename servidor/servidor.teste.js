@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os';
 process.env.PASTA_DADOS = tmpdir() + '/p360-teste-' + Date.now();
 const S = await import('./servidor.js');
 
-const venda = (id, nome, status = 'paid', tipo = 'main') => ({ secret: 'seg', event: 'purchase_approved',
-  data: { id, status, offer_type: tipo, customer: { email: ' Ana@X.com ', name: 'Ana' }, product: { id: 'p' + id, name: nome }, amount: 8.9 } });
+const PACK = '46c8ddae-36d7-4f42-9230-4ce787b4bbc7';
+const venda = (id, nome, status = 'paid', tipo = 'main', pid = PACK) => ({ secret: 'seg', event: 'purchase_approved',
+  data: { id, status, offer_type: tipo, customer: { email: ' Ana@X.com ', name: 'Ana' }, product: { id: pid, name: nome }, amount: 8.9 } });
 
 // assinatura: corpo com secret e cabeçalho HMAC
 const corpo = venda('1', 'Pack 360 Láser Pro'), bruto = JSON.stringify(corpo), ts = String(Math.floor(Date.now() / 1000));
@@ -26,4 +27,7 @@ assert.equal(S.acesso('ana@x.com').gerador, false);
 await S.registrarVenda({ event: 'refund', data: venda('1', 'Pack 360 Láser Pro', 'refunded').data });
 assert.equal(S.acesso('ana@x.com'), null);
 assert.equal(S.acesso('ninguem@x.com'), null);
+// produto de outro funil não libera acesso
+await S.registrarVenda(venda('9', 'Robot HackerBook', 'paid', 'main', 'outro-funil'));
+assert.equal(S.acesso('ana@x.com'), null);
 console.log('ok: servidor');

@@ -26,7 +26,18 @@ const MODELO = ENV.MODELO_IA || 'google/gemini-3.1-flash-lite-image';
 const LIMITE_DIA_CLIENTE = +ENV.LIMITE_DIA_CLIENTE || 40;
 const TETO_DIA_GERAL = +ENV.TETO_DIA_GERAL || 300; // ~US$ 10/dia no pior caso
 const PRUEBAS = +ENV.PRUEBAS_GRATIS || 3;           // diseños de prueba para quem não comprou o Generador
-const GERADOR = /generador/i;                       // nome do produto do upsell na Cakto
+const GERADOR = /generador/i;
+// Só produtos do Pack 360 liberam acesso (a conta da Cakto tem outros funis).
+// Produto novo do Pack: acrescentar o id aqui ou na variável PRODUTOS_PACK.
+const PRODUTOS_PACK = new Set([
+  '46c8ddae-36d7-4f42-9230-4ce787b4bbc7', // Pack 360 Láser Pro
+  '4409b451-4091-4be8-ac01-94d297dec5ce', // Calculadora de Precios para Vasos Láser
+  '859a05c3-2117-44d7-b0fe-363e90aafb94', // De foto a grabado
+  'f64d9ef8-b0f1-4aea-a98d-5068a941f0a6', // Pack Fechas Especiales
+  '31cb6294-a6af-49c7-b8cf-8b66122c21ec', // archivos MDF y madera
+  '3abe03b1-98f2-4c9e-848d-e13c76f160ae', // Actualizaciones
+  ...(ENV.PRODUTOS_PACK || '').split(',').map(s => s.trim()).filter(Boolean),
+]);                       // nome do produto do upsell na Cakto
 const IDS_GERADOR = (ENV.PRODUTOS_GERADOR || '').split(',').map(s => s.trim()).filter(Boolean);
 
 export const PROMPT = 'Redraw the person(s) or animal(s) in this photo as a black and white scratchboard / woodcut engraving illustration for laser engraving on a tumbler. Use ONLY pure solid black lines and hatching on a pure white background: no gray tones, no gradients, no soft shading, no background scenery, no text, no frame. Thick, clean, well separated lines (no tiny details that would blur), strong contrast, eyes and facial features crisp. Dark clothing and dark hair are drawn with dense black hatching or solid black. Keep the faces, hair, expression, objects and markings exactly like the photo so they are clearly recognizable. The subject has a closed continuous outline and fades out cleanly at the bottom. Subject centered, isolated on white.';
@@ -67,6 +78,8 @@ export function registrarVenda(corpo) {
   for (const d of pedidos) {
     const email = limpa(d?.customer?.email);
     if (!email || !d.id) continue;
+    const pid = d.product?.id;
+    if (!PRODUTOS_PACK.has(pid) && !IDS_GERADOR.includes(pid) && !IDS_GERADOR.includes(d.offer?.id)) continue; // outro funil: ignora
     const c = db.clientes[email] ||= { nome: '', pedidos: {}, geracoes: { total: 0, dia: '', hoje: 0 } };
     c.nome = d.customer.name || c.nome;
     const produto = d.product?.name || '';
