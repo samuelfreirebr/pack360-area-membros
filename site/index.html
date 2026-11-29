@@ -5,358 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi Pack 360 Láser Pro</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#06101f">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/icono.png">
 <link rel="apple-touch-icon" href="img/icono.png">
+<link rel="preload" as="image" href="img/emblema.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-/* ===== CENTRAL DE AJUSTES (cores, tamanhos, espaços) — mesma identidade da página de vendas ===== */
-:root{
-  --noite:#06101f; --noite-2:#0e1d35; --laser:#1fa2ff;
-  --verde:#1a9a46; --verde-escuro:#0f6e30; --vermelho:#e0251b; --amarelo:#ffe11a;
-  --tinta:#111827; --tinta-suave:#414b5c; --fundo:#ffffff; --fundo-alt:#f1f4f9;
-  --metal:#cdd0d4; --termo:#1c1c1e;
-  --fonte-titulo:"Montserrat",system-ui,sans-serif; --fonte-texto:"Inter",system-ui,sans-serif;
-  --t-titulo:clamp(24px,4vw,38px); --t-h2:clamp(20px,2.6vw,28px); --t-texto:16px;
-  --largura:1040px; --margem:16px; --canto:10px; --espaco:clamp(28px,5vw,48px);
-}
-/* ================================================================================================ */
-*{box-sizing:border-box;margin:0}
-body{font:var(--t-texto)/1.5 var(--fonte-texto);color:var(--tinta);background:var(--fundo-alt);-webkit-font-smoothing:antialiased}
-img{max-width:100%;height:auto;display:block}
-a{color:inherit}
-h1,h2,h3{font-family:var(--fonte-titulo);line-height:1.15;letter-spacing:-.01em}
-h1{font-size:var(--t-titulo);font-weight:900}
-h2{font-size:var(--t-h2);font-weight:800;margin-bottom:6px}
-.sub{color:var(--tinta-suave);margin-bottom:18px}
-.caixa{max-width:var(--largura);margin:0 auto;padding:0 var(--margem)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:var(--canto);padding:14px 20px;font:800 16px var(--fonte-titulo);cursor:pointer;text-decoration:none;text-align:center}
-.btn-verde{background:var(--verde);color:#fff;box-shadow:0 4px 0 var(--verde-escuro)}
-.btn-verde:active{transform:translateY(2px);box-shadow:0 2px 0 var(--verde-escuro)}
-.btn-claro{background:#fff;color:var(--tinta);border:1.5px solid #d5dbe5}
-.btn[disabled]{opacity:.55;cursor:wait}
-[hidden]{display:none!important}
-
-/* topo */
-.topo{background:var(--noite);color:#fff}
-.topo .caixa{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
-.topo img{height:48px;width:auto}
-.topo .quem{font-size:13px;opacity:.8;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:50vw}
-.topo button{background:none;border:0;color:var(--laser);font:600 13px var(--fonte-texto);cursor:pointer;padding:0}
-
-/* login */
-#login{min-height:100vh;display:grid;place-items:center;padding:24px var(--margem);background:radial-gradient(circle at 50% 0,var(--noite-2),var(--noite) 70%)}
-.cartao-login{background:#fff;border-radius:16px;padding:28px 22px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4)}
-.cartao-login img{width:220px;margin:-8px auto 14px;border-radius:8px}
-.cartao-login h1{font-size:24px;text-align:center;margin-bottom:6px}
-.cartao-login p{color:var(--tinta-suave);text-align:center;font-size:15px;margin-bottom:18px}
-input[type=email]{width:100%;font:16px var(--fonte-texto);padding:14px;border:1.5px solid #cfd6e2;border-radius:var(--canto);margin-bottom:12px}
-input[type=email]:focus{outline:2px solid var(--laser);border-color:transparent}
-.cartao-login .btn{width:100%}
-.erro{background:#fdeceb;color:var(--vermelho);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:12px}
-
-/* faixa da oferta (quem não comprou o Generador) */
-.oferta{background:linear-gradient(135deg,var(--noite-2),var(--noite));color:#fff;border-radius:14px;padding:18px;display:grid;grid-template-columns:1fr;gap:16px;align-items:center;margin-top:var(--espaco)}
-.oferta .par{display:flex;gap:8px;align-items:center}
-.oferta .par img{width:96px;border-radius:8px}
-.oferta .par span{font-size:22px;color:var(--laser)}
-.oferta h2{color:#fff}
-.oferta p{opacity:.85;margin-bottom:14px}
-@media(min-width:720px){.oferta{grid-template-columns:auto 1fr;padding:24px 28px}.oferta .par img{width:120px}}
-.fixo{position:fixed;left:0;right:0;bottom:0;padding:10px var(--margem) calc(10px + env(safe-area-inset-bottom));background:rgba(6,16,31,.96);z-index:9;display:flex;justify-content:center}
-.fixo .btn{width:100%;max-width:520px;padding:13px 16px;font-size:15px}
-
-/* seções */
-section{padding-top:var(--espaco)}
-.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.item{background:#fff;border-radius:var(--canto);padding:14px;text-decoration:none;border:1px solid #e3e8f0;display:flex;flex-direction:column;gap:4px;min-height:74px;transition:border-color .15s}
-.item:hover{border-color:var(--laser)}
-.item b{font:700 15px var(--fonte-titulo)}
-.item small{color:var(--tinta-suave);font-size:13px}
-.item.grande{grid-column:1/-1;background:var(--noite);color:#fff;border:0;flex-direction:row;align-items:center;justify-content:space-between;padding:18px}
-.item.grande small{color:#b9c6da}
-.grade.cards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-.etiqueta{display:inline-block;font:700 11px var(--fonte-texto);text-transform:uppercase;letter-spacing:.06em;color:var(--verde-escuro);background:#e5f5ea;border-radius:4px;padding:2px 6px;align-self:flex-start}
-.etiqueta.pronto{color:#7a5b00;background:#fff6c2}
-footer{padding:var(--espaco) 0 120px;color:var(--tinta-suave);font-size:13px;text-align:center}
-
-/* Generador */
-.gen{background:#fff;border-radius:14px;padding:20px;border:1px solid #e3e8f0}
-.subir{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed #b8c4d6;border-radius:12px;padding:28px 16px;text-align:center;cursor:pointer;background:var(--fundo-alt)}
-.subir:hover{border-color:var(--laser)}
-.subir b{font:800 17px var(--fonte-titulo)}
-.subir small{color:var(--tinta-suave)}
-.foto-prev{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:16px 0}
-.foto-prev img{width:110px;height:140px;object-fit:cover;border-radius:8px}
-#resultado{max-width:640px;margin:0 auto}
-.resultado{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 12px}
-.resultado figure{margin:0;border-radius:10px;overflow:hidden;border:1px solid #e3e8f0}
-.resultado canvas{width:100%;height:auto;display:block}
-.resultado figcaption{font-size:13px;padding:8px 10px;background:var(--fundo-alt)}
-.blanco{background:#fff}.oscuro{background:var(--termo)}
-.descargas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.descargas .btn{font-size:14px;padding:12px 10px}
-.dica{font-size:14px;color:var(--tinta-suave);background:var(--fundo-alt);border-radius:8px;padding:12px;margin-top:14px}
-.carregando{display:flex;align-items:center;gap:12px;margin:18px 0;font-weight:600}
-.carregando i{width:22px;height:22px;border-radius:50%;border:3px solid #d5dbe5;border-top-color:var(--laser);animation:gira 0.9s linear infinite}
-@keyframes gira{to{transform:rotate(360deg)}}
-@media(max-width:360px){.descargas{grid-template-columns:1fr}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/area.css">
 </head>
 <body>
 
+<!-- ============ CARREGANDO ============ -->
+<div class="carga" id="carga" role="status" aria-live="polite">
+  <div>
+    <div class="anel" style="--t:150px"><svg viewBox="0 0 100 100"><circle class="trilho" cx="50" cy="50" r="46"/><circle class="arco" cx="50" cy="50" r="46"/></svg><img src="img/emblema.png" alt=""></div>
+    <p id="carga-txt">Cargando tu pack…</p><div class="pontos"><i></i><i></i><i></i></div>
+  </div>
+</div>
+
 <!-- ============ LOGIN ============ -->
 <main id="login" hidden>
-  <form class="cartao-login" id="form-login">
-    <img src="img/logo.webp" alt="Pack 360 Láser Pro" width="600" height="338">
-    <h1>Entra a tu pack</h1>
-    <p>Escribe el mismo correo que usaste para pagar.</p>
-    <input type="email" id="email" placeholder="tu@correo.com" autocomplete="email" required>
-    <button class="btn btn-verde" id="btn-entrar">ENTRAR</button>
-    <div class="erro" id="erro-login" hidden></div>
-  </form>
+  <div class="login-col">
+    <img class="logo-login" src="img/logo.png" alt="Pack 360 Láser Pro" width="640" height="202">
+    <form class="cartao-login" id="form-login" novalidate>
+      <h1>Entra a tu Pack 360</h1>
+      <p>Usa el mismo correo con el que hiciste tu compra.</p>
+      <label class="rotulo" for="email">Tu correo</label>
+      <input type="email" id="email" placeholder="tu@correo.com" autocomplete="email" inputmode="email" required>
+      <button class="btn btn-verde btn-bloco" id="btn-entrar"><span>Entrar a mi pack</span></button>
+      <div class="erro" id="erro-login" role="alert" hidden></div>
+      <div class="selos" id="selos-login"></div>
+    </form>
+  </div>
 </main>
 
-<!-- ============ ÁREA ============ -->
-<div id="area" hidden>
-  <header class="topo"><div class="caixa">
-    <img src="img/logo.webp" alt="Pack 360 Láser Pro" width="600" height="338">
-    <div class="quem"><span id="quem"></span><br><button id="sair">Salir</button></div>
-  </div></header>
-
-  <div class="caixa">
-    <!-- Oferta para quem NÃO tem o Generador -->
-    <div class="oferta" id="oferta" hidden>
-      <div class="par"><img src="img/ejemplo-foto.webp" alt="Foto de una pareja"><span>➜</span><img src="img/ejemplo-grabado.webp" alt="La misma foto grabada en un termo"></div>
-      <div>
-        <h2>Crea tu propio diseño personalizado</h2>
-        <p>Sube la foto de tu cliente, de tu familia o de una mascota y en segundos recibes el diseño listo para grabar. Con un solo botón.</p>
-        <a class="btn btn-verde" data-oferta href="#">QUIERO EL GENERADOR 360</a>
-      </div>
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+  <aside class="menu" aria-label="Menú principal">
+    <a class="marca" href="#inicio" aria-label="Pack 360 Láser Pro, inicio"><span class="wordmark"><b>PACK<em>360</em></b><small>LÁSER PRO</small></span></a>
+    <a class="menu__criar" href="#generador" id="menu-criar"></a>
+    <nav class="menu__nav" id="nav"></nav>
+    <div class="menu__oferta" id="menu-oferta" hidden></div>
+    <div class="menu__pe">
+      <div class="usuario"><span class="avatar" data-inicial></span><span class="usuario__txt"><b data-nome></b><small data-email></small></span><button data-sair aria-label="Salir"></button></div>
     </div>
+  </aside>
 
-    <!-- Generador para quem comprou -->
-    <section id="generador" hidden>
-      <h2>Generador 360</h2>
-      <p class="sub">Tu foto convertida en un diseño listo para grabar. Genera todos los que quieras.</p>
-      <div class="gen">
-        <label class="subir" id="subir">
-          <input type="file" accept="image/*" id="arquivo" hidden>
-          <b>📷 Sube una foto</b>
-          <small>Persona, pareja, familia o mascota. Foto clara, con buena luz y la cara bien visible.</small>
-        </label>
-        <div class="foto-prev" id="foto-prev" hidden>
-          <img id="foto-img" alt="Tu foto">
-          <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:180px">
-            <button class="btn btn-verde" id="btn-gerar">✨ GENERAR DISEÑO</button>
-            <button class="btn btn-claro" id="btn-trocar">Cambiar foto</button>
-          </div>
-        </div>
-        <div class="carregando" id="carregando" hidden><i></i><span>Creando tu diseño… tarda unos 20 segundos.</span></div>
-        <div class="erro" id="erro-gen" hidden></div>
-        <div id="resultado" hidden>
-          <div class="resultado">
-            <figure><canvas id="c-normal" class="blanco"></canvas><figcaption><b>Madera, cuero o acero</b><br>el láser oscurece</figcaption></figure>
-            <figure><canvas id="c-negativo" class="oscuro"></canvas><figcaption><b>Termo pintado, vidrio o pizarra</b><br>el láser aclara</figcaption></figure>
-          </div>
-          <div class="descargas">
-            <button class="btn btn-verde" data-baixar="normal-png">PNG madera / acero</button>
-            <button class="btn btn-verde" data-baixar="negativo-png">PNG termo pintado</button>
-            <button class="btn btn-claro" data-baixar="normal-svg">SVG madera / acero</button>
-            <button class="btn btn-claro" data-baixar="negativo-svg">SVG termo pintado</button>
-          </div>
-          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-            <button class="btn btn-claro" id="btn-outra" style="flex:1">↻ Otra versión de la misma foto</button>
-          </div>
-          <p class="dica">💡 Abre el PNG o el SVG en LightBurn (o en tu programa), ajusta el tamaño y graba. <b>No marques "Imagen negativa"</b>: el archivo de termo pintado ya viene invertido. Haz siempre una prueba antes de grabar la pieza del cliente.</p>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <h2>Tus +600 diseños 360°</h2>
-      <p class="sub">Elige un tema y descarga la carpeta. Formatos para LightBurn, xTool, CorelDRAW y otros.</p>
-      <div class="grade" id="categorias"></div>
-    </section>
-
-    <section>
-      <h2>Tus bonos</h2>
-      <p class="sub">Incluidos en tu compra.</p>
-      <div class="grade cards" id="bonos"></div>
-    </section>
-
-    <section>
-      <h2>Herramientas y packs extra</h2>
-      <p class="sub">Liberados para ti.</p>
-      <div class="grade cards" id="extras"></div>
-    </section>
+  <div class="coluna">
+    <header class="topo">
+      <a class="marca marca--topo" href="#inicio" aria-label="Pack 360 Láser Pro, inicio"><span class="wordmark wordmark--p"><b>PACK<em>360</em></b><small>LÁSER PRO</small></span></a>
+      <div class="trilha" id="trilha"></div>
+      <button class="busca-btn" id="abrir-busca" aria-label="Buscar"><span data-ico="busca"></span><span class="busca-btn__txt">Buscar temas, bonos, herramientas…</span><kbd>Ctrl K</kbd></button>
+      <a class="topo__acao" href="#ayuda" data-ico="ayuda" aria-label="Ayuda"></a>
+      <button class="topo__acao so-movel" data-sair aria-label="Salir"></button>
+    </header>
+    <main class="pagina" id="conteudo"></main>
   </div>
-  <footer>Pack 360 Láser Pro · ¿Dudas? Responde el correo de tu compra.</footer>
-  <div class="fixo" id="fixo" hidden><a class="btn btn-verde" data-oferta href="#">✨ Crea tu propio diseño personalizado</a></div>
+
+  <nav class="abas" id="abas" aria-label="Menú"></nav>
+
+  <dialog class="busca" id="busca">
+    <div class="busca__campo"><span data-ico="busca"></span><input type="search" id="busca-input" placeholder="¿Qué buscas? Ej.: fútbol, calculadora, Navidad" autocomplete="off" aria-label="Buscar"><button id="fechar-busca">Esc</button></div>
+    <ul class="busca__lista" id="busca-lista" role="listbox"></ul>
+  </dialog>
 </div>
 
 <script src="js/laser.js"></script>
-<script>
-/* ===== CENTRAL DE AJUSTES (links e textos da área) ===== */
-// Página/checkout do Generador 360 para quem ainda não comprou (trocar pelo link do checkout da Cakto quando existir).
-const LINK_OFERTA = "https://orbita-laser-360.vercel.app/bienvenido";
-const DRIVE = id => "https://drive.google.com/drive/folders/" + id;
-const PACK_COMPLETO = DRIVE("1FqkxexNiM7SRT57t-234XHqnLN2qe5iQ");
-// [nome em espanhol, id da pasta no Drive]
-const CATEGORIAS = [
-  ["¡Los más pedidos!", "1PZ6Otb5CBTMW_0kBgJTXl89dkuZGzlWA"], ["Selección 360", "1PC4voiEr01GXotRnvlbLwY8SKfURLojb"],
-  ["Favoritos en SVG", "1CIM94fZF3-LMsYkmxldO4_w-nAEvvsf9"], ["Colección 360 · 1", "1o3dIEZPuBNGROMAHTsECsuUVd8uahtMz"],
-  ["Colección 360 · 2", "12ro_oNyd6rvkf292-PHHu51LUEZ56GB1"], ["Colección 360 · 3", "1gVxys1LFyHPbRD2XbLhoOB03bqZ0RxLx"],
-  ["Animales", "1Se10rXs2TBzPDaUPyiBawwlvUX0HDKPa"], ["Vectores variados", "1kG2vQh7lBPFCVMbvGDYtsEM2XnDEzZMo"],
-  ["Equipos de fútbol", "1j8G6cmG9FhqaoenKO8wIVIdpIrsSAobd"], ["Mundial 2026", "1WAe_nlwUpDWPElwqJqt0d1TVvP5SfzrF"],
-  ["Religioso", "1p0hxWcKxNkBzbyOo_1a9QrT8EmD4NQLI"], ["Signos del zodiaco", "1z2fjDR3LIhV76-pifcL8uoOFlJftPzLA"],
-  ["Infantil", "1foGhHTEVq4e-zYZE8tCmYCMKg8YzNMvc"], ["Marvel (SVG simples)", "1NKIfg6ro-HNM3CvoPiU6VwAdKe5q1TOQ"],
-  ["Harry Potter", "1euwxjCaB03IeZIUBk0O740AOKltwufzH"], ["GTA VI", "1nFFESA0FjIZ3CpSWTyUvJRFE2tKxRq9L"],
-  ["El Chavo del 8", "1vnHC0ujCvvuCXzYv9fN_siad1V9euopZ"], ["Cantantes", "1N5to-z_5cCW6As2zFGAscWjRxd7KXGpK"],
-  ["Autos antiguos", "1yfVYl_IjsQVldczOszh4CJIvnUBkqHUw"], ["Ayrton Senna", "1zxkQ7x0nTZW4gT9FkfgF-Rkf5rRghha3"],
-  ["Masonería", "1D3NQwqRGUMn1lSjrMGdLQC9R_hqushdH"], ["Raul Seixas", "1I----J7BoNJGGe1YDxEGPnjw-fwIElDF"],
-  ["Para crear tu vaso", "1vWy3ZKxmPtezS0BLXKpwhU7qrm_QL0JA"],
-];
-// [título, descrição, link]
-const BONOS = [
-  ["Bono 1 · Pack Animales", "Perros, gatos, caballos y fauna latina en vectores 360°.", DRIVE("18u1ZqVU7uKiVJMbSOT-5iC4eX7LzuEl8")],
-  ["Bono 2 · Pack Navidad", "Diseños para regalos, empresas e intercambios.", DRIVE("1A0mKWgc8UM45ev1xHk7tXceoK23IawVP")],
-  ["Bonos 3 a 6", "Tipografías y nombres, catálogo para WhatsApp, 30 mensajes que venden y la guía 360° de pruebas.", DRIVE("1OoZZKE6Gu1QYMAEar842mv7OFUcoP-X2")],
-];
-// [título, descrição, link ou "" = em breve]
-const EXTRAS = [
-  ["Calculadora de precios", "Cuánto cobrar por cada vaso y cuánto vas a ganar.", "https://calculadora-precios-laser.vercel.app"],
-  ["De foto a grabado", "Paso a paso para grabar la mascota de tu cliente.", "https://de-foto-a-grabado.vercel.app"],
-  ["Pack Fechas Especiales", "Día de la Madre, del Padre, San Valentín y más.", "https://pack-fechas-especiales.vercel.app"],
-  ["+10.000 archivos MDF y madera", "Cajas, mandalas, letreros y recuerdos para cortar y grabar.", "https://pack-mdf-10000.vercel.app"],
-  ["Actualizaciones exclusivas", "Los diseños nuevos llegan aquí cada mes.", ""],
-];
-/* ======================================================= */
-
-const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const card = ([t, d, l]) => l
-  ? `<a class="item" href="${l}" target="_blank" rel="noopener"><b>${esc(t)}</b><small>${esc(d)}</small><span class="etiqueta">Abrir</span></a>`
-  : `<div class="item"><b>${esc(t)}</b><small>${esc(d)}</small><span class="etiqueta pronto">Próximamente</span></div>`;
-
-function montarArea(eu) {
-  $("#quem").textContent = eu.email;
-  $("#categorias").innerHTML =
-    `<a class="item grande" href="${PACK_COMPLETO}" target="_blank" rel="noopener"><span><b>📦 Pack completo</b><br><small>Todas las carpetas en un solo lugar</small></span><span>➜</span></a>` +
-    CATEGORIAS.map(([n, id]) => `<a class="item" href="${DRIVE(id)}" target="_blank" rel="noopener"><b>${esc(n)}</b><small>Abrir carpeta</small></a>`).join("");
-  $("#bonos").innerHTML = BONOS.map(card).join("");
-  $("#extras").innerHTML = EXTRAS.map(card).join("");
-  document.querySelectorAll("[data-oferta]").forEach(a => a.href = LINK_OFERTA);
-  $("#generador").hidden = !eu.gerador;
-  $("#oferta").hidden = $("#fixo").hidden = eu.gerador;
-  $("#login").hidden = true; $("#area").hidden = false;
-}
-
-async function api(url, corpo) {
-  const r = await fetch(url, corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) } : {});
-  return { st: r.status, j: await r.json().catch(() => ({})) };
-}
-
-// ---------- login ----------
-$("#form-login").addEventListener("submit", async e => {
-  e.preventDefault();
-  const b = $("#btn-entrar"); b.disabled = true; $("#erro-login").hidden = true;
-  const { st, j } = await api("/api/entrar", { email: $("#email").value });
-  b.disabled = false;
-  if (st === 200) return montarArea(j);
-  $("#erro-login").hidden = false;
-  $("#erro-login").textContent = st === 404
-    ? "No encontramos una compra con este correo. Revisa que sea el mismo del pago. Si acabas de comprar, espera 2 minutos e intenta de nuevo."
-    : "No pudimos entrar ahora. Intenta de nuevo en un momento.";
-});
-$("#sair").onclick = async () => { await api("/api/sair"); location.reload(); };
-
-// ---------- Generador ----------
-let foto = null, formato = "3:4", res = null;
-const nomeBase = () => "pack360-diseno-" + new Date().toISOString().slice(0, 16).replace(/\D/g, "");
-
-$("#arquivo").addEventListener("change", e => {
-  const f = e.target.files[0]; if (!f) return;
-  const img = new Image();
-  img.onload = () => { // reduz no celular: envio rápido e barato
-    const k = Math.min(1, 1024 / Math.max(img.width, img.height));
-    const c = document.createElement("canvas"); c.width = img.width * k; c.height = img.height * k;
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    foto = c.toDataURL("image/jpeg", 0.88);
-    formato = img.width > img.height * 1.15 ? "4:3" : "3:4";
-    $("#foto-img").src = foto; $("#foto-prev").hidden = false; $("#subir").hidden = true;
-    $("#resultado").hidden = true; $("#erro-gen").hidden = true;
-    URL.revokeObjectURL(img.src);
-  };
-  img.onerror = () => mostrarErro("No pudimos abrir esta imagen. Prueba con una foto JPG o PNG.");
-  img.src = URL.createObjectURL(f);
-  e.target.value = "";
-});
-$("#btn-trocar").onclick = () => $("#arquivo").click();
-$("#btn-gerar").onclick = gerar;
-$("#btn-outra").onclick = gerar;
-function mostrarErro(t) { $("#erro-gen").textContent = t; $("#erro-gen").hidden = false; }
-
-async function gerar() {
-  if (!foto) return;
-  for (const b of ["#btn-gerar", "#btn-outra", "#btn-trocar"]) $(b).disabled = true;
-  $("#carregando").hidden = false; $("#erro-gen").hidden = true;
-  try {
-    const { st, j } = await api("/api/generar", { foto, formato });
-    if (st !== 200) return mostrarErro({
-      401: "Tu sesión terminó. Vuelve a entrar con tu correo.",
-      429: "Llegaste al máximo de diseños de hoy. Vuelve mañana para seguir creando.",
-      403: "El Generador 360 no está activo en tu cuenta.",
-    }[st] || "No pudimos crear el diseño ahora. Intenta de nuevo en unos minutos (este intento no cuenta).");
-    await processar(j.imagem);
-  } catch { mostrarErro("Se perdió la conexión. Revisa tu internet e intenta de nuevo."); }
-  finally {
-    for (const b of ["#btn-gerar", "#btn-outra", "#btn-trocar"]) $(b).disabled = false;
-    $("#carregando").hidden = true;
-  }
-}
-
-async function processar(dataUrl) {
-  const img = new Image(); img.src = dataUrl; await img.decode();
-  const w = img.width, h = img.height, c = document.createElement("canvas");
-  c.width = w; c.height = h; const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0);
-  const m = Laser.mascaras(ctx.getImageData(0, 0, w, h).data, w, h);
-  res = { w, h, mask: { normal: m.linhas, negativo: m.negativo }, png: { normal: pintar(m.linhas, w, h), negativo: pintar(m.negativo, w, h) } };
-  vista("#c-normal", m.linhas, w, h, [0, 0, 0]);
-  vista("#c-negativo", m.negativo, w, h, [205, 208, 212]);
-  $("#resultado").hidden = false;
-  $("#resultado").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-function pintar(mask, w, h) { // PNG final: preto onde o laser trabalha, resto transparente
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
-  c.getContext("2d").putImageData(new ImageData(Laser.rgbaDe(mask), w, h), 0, 0); return c;
-}
-function vista(sel, mask, w, h, [r, g, b]) { // prévia: no termo, o laser revela o metal
-  const c = $(sel); c.width = w; c.height = h; const d = new ImageData(w, h);
-  for (let i = 0; i < mask.length; i++) if (mask[i]) d.data.set([r, g, b, 255], i * 4);
-  c.getContext("2d").putImageData(d, 0, 0);
-}
-let tracer = null;
-document.querySelectorAll("[data-baixar]").forEach(b => b.onclick = async () => {
-  if (!res) return;
-  const [qual, tipo] = b.dataset.baixar.split("-");
-  const nome = `${nomeBase()}-${qual === "normal" ? "madera-acero" : "termo-pintado"}.${tipo}`;
-  let blob;
-  if (tipo === "png") blob = await new Promise(ok => res.png[qual].toBlob(ok, "image/png"));
-  else {
-    b.disabled = true; const t = b.textContent; b.textContent = "Preparando…";
-    if (!tracer) { await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "js/imagetracer.js"; s.onload = ok; s.onerror = no; document.head.append(s); }); tracer = window.ImageTracer; }
-    await new Promise(r => setTimeout(r, 30));
-    blob = new Blob([Laser.svgDe(res.mask[qual], res.w, res.h, tracer)], { type: "image/svg+xml" });
-    b.disabled = false; b.textContent = t;
-  }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-});
-
-// ---------- início ----------
-api("/api/eu").then(({ st, j }) => st === 200 ? montarArea(j) : ($("#login").hidden = false));
-</script>
+<script src="js/conteudo.js"></script>
+<script src="js/area.js"></script>
 </body>
 </html>

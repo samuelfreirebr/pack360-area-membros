@@ -53,7 +53,9 @@ export function acesso(email) {
   if (!c) return null;
   const ped = Object.values(c.pedidos || {}).filter(p => ATIVO.has(p.status));
   if (!ped.length) return null;
-  return { email: limpa(email), nome: c.nome || '', gerador: ped.some(p => p.gerador) };
+  // produtos: nomes do que comprou (a área usa para liberar cada bump)
+  return { email: limpa(email), nome: c.nome || '', gerador: ped.some(p => p.gerador),
+    produtos: [...new Set(ped.map(p => String(p.produto || '').toLowerCase()).filter(Boolean))] };
 }
 
 // ---------- Cakto ----------
@@ -176,7 +178,9 @@ async function rotas(req, res) {
       if (!email) continue;
       const c = db.clientes[email] ||= { nome: '', pedidos: {}, geracoes: { total: 0, dia: '', hoje: 0 } };
       c.pedidos['importado'] ||= { produto: 'Pack 360 (importado)', status: 'importado', gerador: false, data: new Date().toISOString() };
-      if (/generador/i.test(linha)) c.pedidos['importado-generador'] = { produto: 'Generador 360 (importado)', status: 'importado', gerador: true, data: new Date().toISOString() };
+      // palavras na linha liberam o item: generador, calculadora, mdf, fechas, foto, actualizaciones
+      for (const k of ['generador', 'calculadora', 'mdf', 'fechas', 'foto', 'actualizaciones'])
+        if (new RegExp(k, 'i').test(linha.replace(email, ''))) c.pedidos['importado-' + k] = { produto: k + ' (importado)', status: 'importado', gerador: k === 'generador', data: new Date().toISOString() };
       n++;
     }
     await salvar();

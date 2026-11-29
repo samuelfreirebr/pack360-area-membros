@@ -1,0 +1,68 @@
+/* ============================================================
+   CENTRAL DE AJUSTES DA ÁREA: links, textos, preços e imagens.
+   Só editar aqui para trocar conteúdo. Imagens em site/img/.
+   ============================================================ */
+const DRIVE = id => "https://drive.google.com/drive/folders/" + id;
+
+const CONTEUDO = {
+  packCompleto: DRIVE("1FqkxexNiM7SRT57t-234XHqnLN2qe5iQ"),
+
+  // Generador 360 (upsell). checkout = link da Cakto para quem ainda não comprou.
+  generador: {
+    preco: "US$ 19,90",
+    checkout: "https://orbita-laser-360.vercel.app/bienvenido",
+  },
+
+  // Temas com imagem: [nome, id da pasta no Drive, imagem]
+  temas: [
+    ["¡Los más pedidos!", "1PZ6Otb5CBTMW_0kBgJTXl89dkuZGzlWA", "cat-mas-pedidos"],
+    ["Selección 360", "1PC4voiEr01GXotRnvlbLwY8SKfURLojb", "cat-seleccion"],
+    ["Animales", "1Se10rXs2TBzPDaUPyiBawwlvUX0HDKPa", "cat-animales"],
+    ["Equipos de fútbol", "1j8G6cmG9FhqaoenKO8wIVIdpIrsSAobd", "cat-futbol"],
+    ["Religioso", "1p0hxWcKxNkBzbyOo_1a9QrT8EmD4NQLI", "cat-religion"],
+    ["Signos del zodiaco", "1z2fjDR3LIhV76-pifcL8uoOFlJftPzLA", "cat-signos"],
+    ["Cantantes", "1N5to-z_5cCW6As2zFGAscWjRxd7KXGpK", "cat-musica"],
+    ["Vectores variados", "1kG2vQh7lBPFCVMbvGDYtsEM2XnDEzZMo", "cat-variados"],
+  ],
+  // Demais pastas: [nome, id]
+  pastas: [
+    ["Favoritos en SVG", "1CIM94fZF3-LMsYkmxldO4_w-nAEvvsf9"], ["Colección 360 · 1", "1o3dIEZPuBNGROMAHTsECsuUVd8uahtMz"],
+    ["Colección 360 · 2", "12ro_oNyd6rvkf292-PHHu51LUEZ56GB1"], ["Colección 360 · 3", "1gVxys1LFyHPbRD2XbLhoOB03bqZ0RxLx"],
+    ["Mundial 2026", "1WAe_nlwUpDWPElwqJqt0d1TVvP5SfzrF"], ["Infantil", "1foGhHTEVq4e-zYZE8tCmYCMKg8YzNMvc"],
+    ["Harry Potter", "1euwxjCaB03IeZIUBk0O740AOKltwufzH"], ["Marvel (SVG simples)", "1NKIfg6ro-HNM3CvoPiU6VwAdKe5q1TOQ"],
+    ["GTA VI", "1nFFESA0FjIZ3CpSWTyUvJRFE2tKxRq9L"], ["El Chavo del 8", "1vnHC0ujCvvuCXzYv9fN_siad1V9euopZ"],
+    ["Autos antiguos", "1yfVYl_IjsQVldczOszh4CJIvnUBkqHUw"], ["Ayrton Senna", "1zxkQ7x0nTZW4gT9FkfgF-Rkf5rRghha3"],
+    ["Masonería", "1D3NQwqRGUMn1lSjrMGdLQC9R_hqushdH"], ["Raul Seixas", "1I----J7BoNJGGe1YDxEGPnjw-fwIElDF"],
+    ["Para crear tu vaso", "1vWy3ZKxmPtezS0BLXKpwhU7qrm_QL0JA"],
+  ],
+
+  // Bônus (copy da página de vendas). Incluídos para todo comprador.
+  bonos: [
+    { n: 1, titulo: "Pack Animales", texto: "Perros, gatos, caballos y fauna latina en vectores 360°.", valor: "US$ 5,90", img: "cat-animales", link: DRIVE("18u1ZqVU7uKiVJMbSOT-5iC4eX7LzuEl8") },
+    { n: 2, titulo: "Pack Navidad", texto: "Diseños para regalos, empresas e intercambios.", valor: "US$ 6,90", img: "bono-navidad", link: DRIVE("1A0mKWgc8UM45ev1xHk7tXceoK23IawVP") },
+    { n: 3, titulo: "Tipografías y nombres para grabar", texto: "Fuentes con licencia comercial listas para personalizar vasos con nombres y fechas.", valor: "US$ 4,90", img: "bono-tipografias", link: DRIVE("1OoZZKE6Gu1QYMAEar842mv7OFUcoP-X2") },
+    { n: 4, titulo: "Catálogo para WhatsApp", texto: "Imágenes numeradas para que tu cliente elija fácil.", valor: "US$ 6,90", img: "bono-catalogo", link: DRIVE("1OoZZKE6Gu1QYMAEar842mv7OFUcoP-X2") },
+    { n: 5, titulo: "30 mensajes que venden", texto: "Cotiza, pide anticipo y recupera clientes indecisos.", valor: "US$ 3,90", img: "bono-mensajes", link: DRIVE("1OoZZKE6Gu1QYMAEar842mv7OFUcoP-X2") },
+    { n: 6, titulo: "Guía 360° y pruebas", texto: "Mide vasos rectos y cónicos y calibra antes de grabar.", valor: "US$ 4,90", img: "bono-guia", link: DRIVE("1OoZZKE6Gu1QYMAEar842mv7OFUcoP-X2") },
+  ],
+
+  // Extras = order bumps (copy do checkout). Liberado só para quem comprou.
+  // chave: palavra que aparece no nome do produto na Cakto · checkout: link de compra avulsa ("" = ainda não existe).
+  extras: [
+    { chave: "calculadora", titulo: "Calculadora de Precios para Vasos Láser", chamada: "Sabe exactamente cuánto cobrar por cada vaso",
+      texto: "Descubre en 1 minuto cuánto cobrar por cada vaso o termo grabado y cuánto vas a ganar al mes. Funciona en el celular y con la moneda de tu país.",
+      preco: "US$ 3,90", img: "bump-calculadora", link: "https://calculadora-precios-laser.vercel.app", checkout: "" },
+    { chave: "foto a grabado|mascota", titulo: "De foto a grabado: la mascota de tu cliente", chamada: "Graba la mascota de tus clientes en sus vasos",
+      texto: "Tu cliente te manda la foto de su perro o su gato y tú la conviertes en un grabado que lo va a emocionar. Paso a paso, aunque no sepas diseñar.",
+      preco: "US$ 3,90", img: "bump-foto-a-grabado", link: "https://de-foto-a-grabado.vercel.app", checkout: "" },
+    { chave: "fechas", titulo: "Pack Fechas Especiales", chamada: "Diseños listos para cada fecha que vende",
+      texto: "Diseños 360° para Día de la Madre, Día del Padre, Día de la Mujer, San Valentín y graduaciones. Llega a cada fecha con el vaso listo para ofrecer.",
+      preco: "US$ 3,90", img: "bump-fechas", link: "https://pack-fechas-especiales.vercel.app", checkout: "" },
+    { chave: "mdf|madera", titulo: "+10.000 archivos para MDF y madera", chamada: "Sácale más provecho a tu láser con MDF y madera",
+      texto: "Archivos listos para cortar y grabar en MDF y madera: cajas, mandalas, letreros y recuerdos. Compatibles con LightBurn y GRBL.",
+      preco: "US$ 3,90", img: "bump-mdf", link: "https://pack-mdf-10000.vercel.app", checkout: "" },
+    { chave: "actualiza", titulo: "Actualizaciones exclusivas", chamada: "Recibe los diseños nuevos cada mes",
+      texto: "Recibe los diseños nuevos que agregamos al pack cada mes y ten siempre temas frescos para ofrecer a tus clientes.",
+      preco: "US$ 2,90", img: "bump-actualizaciones", link: "", checkout: "" },
+  ],
+};
