@@ -108,7 +108,10 @@ h1, h2, h3 { font-family: var(--font-titulo); letter-spacing: -.02em; line-heigh
 .login__itens { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
 .login__itens li { padding: 5px 11px; border-radius: var(--raio-pill); box-shadow: inset 0 0 0 1px #24375a; color: #b9c6da; font-size: 12.5px; white-space: nowrap; }
 .login__itens b { color: #fff; margin-right: 3px; }
-.cartao-login { width: 100%; }
+.cartao-login { width: 100%; text-align: center; }
+.cartao-login .rotulo { text-align: left; }
+.cartao-login input { text-align: center; }
+.cartao-login .erro { text-align: left; }
 .cartao-login { background: var(--bg); border-radius: 14px; padding: 26px 22px 22px; }
 .cartao-login h1 { font-size: 1.35rem; font-weight: 900; }
 .cartao-login > p { color: var(--muted); font-size: var(--t-small); margin: 4px 0 18px; }
