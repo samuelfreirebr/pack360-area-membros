@@ -3,6 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
+const VER = 17; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -59,7 +60,7 @@ function montarCasca() {
   const of = $("#menu-oferta");
   if (!EU.gerador) {
     of.hidden = false;
-    of.innerHTML = `<img src="img/ejemplo2-vaso.webp" alt=""><b>Tu foto en un vaso grabado</b><p>Con un solo botón, listo para tu láser.</p>${btn("Ver Generador", "#generador", "claro", "seta")}`;
+    of.innerHTML = `<img src="img/ejemplo2-vaso.webp?v=${VER}" alt=""><b>Tu foto en un vaso grabado</b><p>Con un solo botón, listo para tu láser.</p>${btn("Ver Generador", "#generador", "claro", "seta")}`;
   } else of.hidden = true;
   const aba = (r, centro) => {
     const [nome, i] = ROTAS[r]; const curto = { generador: "Generador", extras: "Extras" }[r] || nome;
@@ -115,17 +116,17 @@ function ligarBusca() {
 /* ---------- peças reutilizáveis ---------- */
 const cab = (t, p, acoes = "") => `<div class="cab"><div><h1>${t}</h1><p>${p}</p></div>${acoes ? `<div class="cab__acoes">${acoes}</div>` : ""}</div>`;
 const comparar = (a, b, la = "Foto", lb = "Grabado", ar = "2/3", mw = 300) => `<div class="comparar dica-mov" style="--ar:${ar};--mw:${mw}px">
-  <img src="img/${b}.webp" alt="${lb}" loading="lazy"><img class="foto-topo" src="img/${a}.webp" alt="${la}" loading="lazy">
+  <img src="img/${b}.webp?v=${VER}" alt="${lb}" loading="lazy"><img class="foto-topo" src="img/${a}.webp?v=${VER}" alt="${la}" loading="lazy">
   <span class="linha"></span><em class="l1">${la}</em><em class="l2">${lb}</em>
   <input type="range" min="0" max="100" value="50" aria-label="Desliza para comparar la foto con el grabado"></div>`;
 const anel = t => `<div class="anel" style="--t:${t}px"><svg viewBox="0 0 100 100"><circle class="trilho" cx="50" cy="50" r="46"/><circle class="arco" cx="50" cy="50" r="46"/></svg><img src="img/emblema.png" alt=""></div>`;
-const cartaoTema = ([n, id, img]) => `<a class="cartao cartao--tema" href="${DRIVE(id)}" ${EXT}><div class="cartao__foto"><img src="img/${img}.webp" alt="" loading="lazy"></div>
+const cartaoTema = ([n, id, img]) => `<a class="cartao cartao--tema" href="${DRIVE(id)}" ${EXT}><div class="cartao__foto"><img src="img/${img}.webp?v=${VER}" alt="" loading="lazy"></div>
   <div class="cartao__corpo"><h3>${esc(n)}</h3><span class="abrir-tema">Abrir carpeta ${ico("abrir")}</span></div></a>`;
 // Generador e Calculadora no meio dos temas, com selo (quem não tem cai na janela Desbloquear)
 function tilesPagos() {
   const calc = C.extras.find(e => e.chave === "calculadora");
   const tile = (nome, img, selo, pago, abre) => `<${abre.startsWith("data") ? "button" : "a"} class="cartao cartao--tema tile-pago" ${abre}>
-    <div class="cartao__foto"><img src="img/${img}.webp" alt="" loading="lazy"><span class="selo-tile">${selo}</span>${pago ? `<span class="coroa-selo">${ico("coroa")}</span>` : ""}</div>
+    <div class="cartao__foto"><img src="img/${img}.webp?v=${VER}" alt="" loading="lazy"><span class="selo-tile">${selo}</span>${pago ? `<span class="coroa-selo">${ico("coroa")}</span>` : ""}</div>
     <div class="cartao__corpo"><h3>${nome}</h3><span class="abrir-tema">${pago ? "Desbloquear" : "Abrir"} ${ico(pago ? "coroa" : "abrir")}</span></div></${abre.startsWith("data") ? "button" : "a"}>`;
   return tile("Generador 360 con IA", "ejemplo2-vaso", "IA", !podeGerar(), podeGerar() ? 'href="#generador"' : 'data-desbloquear="gerador"')
     + tile("Calculadora de precios", "bump-calculadora", "Para vender", !temExtra(calc), temExtra(calc) ? `href="${calc.link}" ${EXT}` : 'data-desbloquear="calculadora"');
@@ -134,12 +135,12 @@ function tilesPagos() {
 const EXEMPLOS = [["Mamá y bebé", "ejemplo2-foto", "ejemplo2-vaso", "2/3"], ["Pareja", "ej-pareja-foto", "ej-pareja-termo", "3/4"],
   ["Mascota", "ej-perro-foto", "ej-perro-termo", "3/4"], ["Persona", "ej-persona-foto", "ej-persona-termo", "4/5"]];
 const galeria = (mw = 260) => `<div class="galeria" data-mw="${mw}">${comparar(EXEMPLOS[0][1], EXEMPLOS[0][2], "Foto", "Grabado", EXEMPLOS[0][3], mw)}
-  <div class="exemplos" style="margin-top:12px">${EXEMPLOS.map(([n, f], k) => `<button type="button" data-ex="${k}" aria-pressed="${k === 0}"><img src="img/${f}.webp" alt="">${n}</button>`).join("")}</div></div>`;
+  <div class="exemplos" style="margin-top:12px">${EXEMPLOS.map(([n, f], k) => `<button type="button" data-ex="${k}" aria-pressed="${k === 0}"><img src="img/${f}.webp?v=${VER}" alt="">${n}</button>`).join("")}</div></div>`;
 function cartaoExtra(x) {
-  if (temExtra(x)) return `<div class="cartao extra extra--tem"><div class="cartao__foto"><img src="img/${x.arte || x.banner + "-m"}.webp" alt="" loading="lazy"><span class="etq etq--ok selo-foto">${ico("ok")}Es tuyo</span></div>
+  if (temExtra(x)) return `<div class="cartao extra extra--tem"><div class="cartao__foto"><img src="img/${x.arte || x.banner + "-m"}.webp?v=${VER}" alt="" loading="lazy"><span class="etq etq--ok selo-foto">${ico("ok")}Es tuyo</span></div>
     <div class="cartao__corpo"><h3>${esc(x.titulo)}</h3><p class="chamada">${esc(x.chamada)}.</p><p class="texto">${esc(x.texto)}</p>
     ${x.link ? btn("Abrir", x.link, "escuro", "abrir", EXT) : '<p class="preco-bloco"><span>Llega a tu correo cada mes</span></p>'}</div></div>`;
-  return `<div class="cartao extra extra--falta" data-desbloquear="${x.chave}" role="button" tabindex="0"><div class="cartao__foto"><img src="img/${x.arte || x.banner + "-m"}.webp" alt="" loading="lazy"><span class="coroa-selo">${ico("coroa")}No lo tienes</span></div>
+  return `<div class="cartao extra extra--falta" data-desbloquear="${x.chave}" role="button" tabindex="0"><div class="cartao__foto"><img src="img/${x.arte || x.banner + "-m"}.webp?v=${VER}" alt="" loading="lazy"><span class="coroa-selo">${ico("coroa")}No lo tienes</span></div>
     <div class="cartao__corpo"><h3>${esc(x.titulo)}</h3><p class="chamada">${esc(x.chamada)}.</p><p class="texto">${esc(x.texto)}</p>
     <div class="preco-bloco">${precoDePor(x.precoDe, x.preco)}</div>
     ${btnComprar(x, "Comprar")}</div></div>`;
@@ -209,7 +210,7 @@ function atualizarPilula() {
   else if (!EU.gerador) { rot = "Premium · IA"; txt = "Desbloquea el Generador 360"; attr = "gerador"; }
   else if (falta) { rot = "Premium · Kit Láser Pro"; txt = `Completa tu kit · ${tem} de ${total}`; img = "extra-calculadora"; attr = "combo"; }
   p.hidden = !txt; if (!txt) return;
-  p.innerHTML = `<img src="img/${img}.webp" alt=""><span class="pilula__bola">${ico("gerador")}</span><span class="pilula__txt"><small>${ico("coroa")}${rot}</small><b>${txt}</b></span><span class="pilula__cta">${cta}${ico("dir")}</span>`;
+  p.innerHTML = `<img src="img/${img}.webp?v=${VER}" alt=""><span class="pilula__bola">${ico("gerador")}</span><span class="pilula__txt"><small>${ico("coroa")}${rot}</small><b>${txt}</b></span><span class="pilula__cta">${cta}${ico("dir")}</span>`;
   if (attr) { p.href = "#"; p.dataset.desbloquear = attr; } else delete p.dataset.desbloquear;
 }
 
@@ -233,15 +234,15 @@ const calculadora = () => `<div class="calc-mock" aria-hidden="true"><div class=
 /* ---------- vitrine (banners que vendem o que falta) ---------- */
 function slides() {
   const s = [];
-  s.push(`<article class="slide"><div class="slide__img"><img src="img/capa-copos.webp" alt="Vasos grabados con diseños del pack"></div>
+  s.push(`<article class="slide"><div class="slide__img"><img src="img/capa-copos.webp?v=${VER}" alt="Vasos grabados con diseños del pack"></div>
     <div class="slide__txt"><span class="slide__marca">${ico("copo")}Pack 360 Láser Pro</span><h2>Más de 600 diseños listos para <em>grabar hoy</em></h2>
     <p>Elige un tema, descarga y graba. Todo en SVG y PNG para LightBurn, xTool y CorelDRAW.</p>
     <div class="slide__acoes">${btn("Explorar diseños", "#disenos", "claro")}</div></div></article>`);
-  if (!EU.gerador) s.push(`<article class="slide slide--falta"><div class="slide__img"><picture><source media="(max-width: 900px)" srcset="img/banner-generador-m.webp"><img src="img/banner-generador.webp" alt="Foto de mamá y bebé convertida en grabado en un termo"></picture></div>
+  if (!EU.gerador) s.push(`<article class="slide slide--falta"><div class="slide__img"><picture><source media="(max-width: 900px)" srcset="img/banner-generador-m.webp?v=${VER}"><img src="img/banner-generador.webp?v=${VER}" alt="Foto de mamá y bebé convertida en grabado en un termo"></picture></div>
     <div class="slide__txt"><span class="slide__marca slide__marca--falta">${ico("cadeado")}Aún no lo tienes · Generador 360</span><h2>Convierte cualquier foto en un <em>diseño para grabar</em></h2>
     <p>Personas, parejas, familias y mascotas. Sube la foto, toca "Generar" y descarga el archivo listo para tu láser.</p>
     ${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="slide__acoes">${podeGerar() ? btn(EU.usadas ? "Seguir probando gratis" : "Probar gratis", "#generador", "claro", "gerador") : ""}${btnComprar(C.generador, "Comprar ahora")}</div></div></article>`);
-  for (const x of extrasFalta()) s.push(`<article class="slide slide--falta"><div class="slide__img"><picture><source media="(max-width: 900px)" srcset="img/${x.banner}-m.webp"><img src="img/${x.banner}.webp" alt="" loading="lazy"></picture></div>
+  for (const x of extrasFalta()) s.push(`<article class="slide slide--falta"><div class="slide__img"><picture><source media="(max-width: 900px)" srcset="img/${x.banner}-m.webp?v=${VER}"><img src="img/${x.banner}.webp?v=${VER}" alt="" loading="lazy"></picture></div>
     <div class="slide__txt"><span class="slide__marca slide__marca--falta">${ico("cadeado")}Aún no lo tienes</span><h2>${esc(x.chamada)}</h2><p>${esc(x.texto)}</p>
     ${precoDePor(x.precoDe, x.preco, 1)}<div class="slide__acoes">${btnComprar(x, "Comprar ahora")}</div></div></article>`);
   return s;
@@ -328,7 +329,7 @@ const TELAS = {
 
   bonos() {
     return cab("Tus bonos", 'Valen <span class="destaque-txt">US$ 33,40</span> por separado y hoy son <span class="destaque-verde">tuyos gratis</span>, incluidos en tu compra.')
-    + `<div class="cartoes cartoes--3">${C.bonos.map(b => `<a class="cartao" href="${b.link}" ${EXT}><div class="cartao__foto"><img src="img/${b.img}.webp" alt="" loading="lazy"></div>
+    + `<div class="cartoes cartoes--3">${C.bonos.map(b => `<a class="cartao" href="${b.link}" ${EXT}><div class="cartao__foto"><img src="img/${b.img}.webp?v=${VER}" alt="" loading="lazy"></div>
         <div class="cartao__corpo"><h3>${esc(b.titulo)}</h3><p>${esc(b.texto)}</p>
         <div class="cartao__pe"><span style="display:flex;align-items:center;gap:8px"><span class="valor-riscado"><s>${b.valor}</s></span><span class="gratis">GRATIS</span></span><span class="abrir">Abrir ${ico("abrir")}</span></div></div></a>`).join("")}</div>${rodape()}`;
   },
