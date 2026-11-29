@@ -36,6 +36,7 @@ const PRODUTOS_PACK = new Set([
   'f64d9ef8-b0f1-4aea-a98d-5068a941f0a6', // Pack Fechas Especiales
   '31cb6294-a6af-49c7-b8cf-8b66122c21ec', // archivos MDF y madera
   '3abe03b1-98f2-4c9e-848d-e13c76f160ae', // Actualizaciones
+  '7a3e512e-114b-4f7a-8040-9b9bcf58f5a5', // Generador 360 (upsell)
   ...(ENV.PRODUTOS_PACK || '').split(',').map(s => s.trim()).filter(Boolean),
 ]);                       // nome do produto do upsell na Cakto
 const IDS_GERADOR = (ENV.PRODUTOS_GERADOR || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -92,8 +93,11 @@ export function registrarVenda(corpo) {
   return salvar();
 }
 
-export function webhookValido(bruto, headers, corpo, segredo = ENV.CAKTO_SECRET) {
-  if (!segredo) return false;
+export function webhookValido(bruto, headers, corpo, segredo) {
+  const lista = segredo ? [segredo] : [ENV.CAKTO_SECRET, ...(db.segredosCakto || [])].filter(Boolean);
+  return lista.some(s => validaCom(bruto, headers, corpo, s));
+}
+function validaCom(bruto, headers, corpo, segredo) {
   const igual = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
   const assinatura = String(headers['x-cakto-signature'] || '').replace(/^v1=/, '');
   const ts = headers['x-cakto-timestamp'];
@@ -202,6 +206,14 @@ async function rotas(req, res) {
     }
     await salvar();
     return json(res, 200, { importados: n });
+  }
+  // grava o secret de um webhook da Cakto (vale junto com o CAKTO_SECRET da stack)
+  if (p === '/api/admin/segredo-cakto' && req.method === 'POST' && admin(req)) {
+    const { segredo } = JSON.parse(await lerCorpo(req, 2e3) || '{}');
+    if (!/^[\w-]{16,100}$/.test(segredo || '')) return json(res, 400, { erro: 'segredo' });
+    db.segredosCakto = [...new Set([...(db.segredosCakto || []), segredo])].slice(-3);
+    await salvar();
+    return json(res, 200, { ok: true, total: db.segredosCakto.length });
   }
   if (p === '/api/admin/resumo' && admin(req)) {
     const cs = Object.values(db.clientes);
