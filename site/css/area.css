@@ -705,3 +705,16 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
   .painel-res .comparar { height: clamp(220px, calc(100dvh - 445px), 520px); width: auto; max-width: 100%; }
   .painel-res .estado-vazio > p { display: none; }
 }
+
+/* início simplificado: Generador e temas (no PC os temas vêm primeiro) */
+.inicio-pilha { display: flex; flex-direction: column; gap: var(--espaco); }
+.gera-home { display: grid; gap: 14px; }
+.gera-home__txt { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.gera-home__txt .slide__marca { color: var(--brand); }
+.gera-home__txt h2 { font-size: 1.25rem; }
+.gera-home__txt p { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+@media (min-width: 901px) {
+  .inicio-pilha .temas-home { order: -1; }
+  .gera-home { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 28px; padding-right: 28px; }
+}
+@media (max-width: 900px) { .gera-home__txt { order: -1; } }

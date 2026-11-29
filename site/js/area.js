@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 38; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 39; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -70,7 +70,7 @@ function montarCasca() {
     const [nome, i] = ROTAS[r]; const curto = { generador: "Generador", extras: "Extras" }[r] || nome;
     return `<a href="#${r}" data-rota="${r}"${centro ? ' class="centro"' : ""}>${centro ? `<span class="aba__bolha">${ico(i)}</span>` : ico(i)}<span>${curto}</span></a>`;
   };
-  $("#abas").innerHTML = ["inicio", "disenos", "generador", "bonos", "extras"].map(r => aba(r, r === "generador")).join("");
+  $("#abas").innerHTML = ["inicio", "generador", "bonos", "extras"].map(r => aba(r, r === "generador")).join("");
   $$("[data-sair]").forEach(b => { b.innerHTML = ico("sair"); b.onclick = sair; });
   $$("[data-ico]").forEach(e => e.innerHTML = ico(e.dataset.ico));
   $$("[data-email]").forEach(e => e.textContent = EU.email);
@@ -157,25 +157,20 @@ const podeGerar = () => EU.gerador || EU.usadas < EU.pruebas;
 const valor = s => +String(s).replace(/[^\d,]/g, "").replace(",", ".") || 0;
 const usd = n => "US$ " + n.toFixed(2).replace(".", ",");
 
-/* ---------- janela Desbloquear (combo já marcado) ---------- */
+/* ---------- janela Desbloquear ---------- */
 function itensVenda(foco) {
-  const it = [], falta = extrasFalta();
-  if (!EU.gerador) it.push({ id: "gerador", titulo: "Generador 360", sub: "Convierte cualquier foto en arte lista para grabar", preco: C.generador.preco, precoDe: C.generador.precoDe, checkout: C.generador.checkout,
-    img: "comparar", ben: [["gerador", "Diseños ilimitados con IA"], ["arquivo", "PNG y SVG listos para tu láser"], ["celular", "Desde el celular o la PC"]] });
-  const x = falta.find(e => e.chave === foco);
-  if (x) it.push({ id: x.chave, titulo: x.titulo, sub: x.texto.split(". ")[0] + ".", preco: x.preco, precoDe: x.precoDe, checkout: x.checkout, img: x.arte, ben: x.beneficios });
-  const soma = (EU.gerador ? 0 : valor(C.generador.preco)) + falta.reduce((t, e) => t + valor(e.preco), 0);
-  if ((EU.gerador ? 0 : 1) + falta.length > 1 && valor(C.combo.preco) < soma)
-    it.push({ id: "combo", titulo: "Todo desbloqueado", sub: `${EU.gerador ? "" : "Generador 360 + "}${falta.length} extras`, preco: C.combo.preco, precoDe: usd(soma), checkout: C.combo.checkout, rec: 1,
-      img: "capa-copos", ben: [["coroa", `${EU.gerador ? "" : "Generador 360 + "}todos los extras`], ["moeda", `Ahorras ${usd(soma - valor(C.combo.preco))}`], ["ok", "Acceso inmediato y para siempre"]] });
-  return it;
+  const x = extrasFalta().find(e => e.chave === foco);
+  if (x) return [{ id: x.chave, titulo: x.titulo, sub: x.texto.split(". ")[0] + ".", preco: x.preco, precoDe: x.precoDe, checkout: x.checkout, img: x.arte, ben: x.beneficios }];
+  if (EU.gerador) return [];
+  return [{ id: "gerador", titulo: "Generador 360", sub: "Convierte cualquier foto en arte lista para grabar", preco: C.generador.preco, precoDe: C.generador.precoDe, checkout: C.generador.checkout,
+    img: "comparar", ben: [["gerador", "Diseños ilimitados con IA"], ["arquivo", "PNG y SVG listos para tu láser"], ["celular", "Desde el celular o la PC"]] }];
 }
 function abrirDesbloquear(foco) {
   const it = itensVenda(foco); if (!it.length) return;
   const sel = (it.find(i => i.rec) || it[0]).id;
   const d = $("#desb");
   d.innerHTML = `<form method="dialog" class="desb__corpo"><button class="desb__fechar" value="x" aria-label="Cerrar">${ico("x")}</button>
-    <div class="desb__esq"><h2>Desbloquea tu Kit Láser Pro</h2><p class="desb__sub">Elige qué quieres desbloquear.</p>
+    <div class="desb__esq"><h2>Desbloquea ${esc(it[0].titulo.split(":")[0])}</h2>
       <div class="desb__opcoes">${it.map(i => `<label class="desb__op${i.rec ? " rec" : ""}"><input type="radio" name="op" value="${i.id}" ${i.id === sel ? "checked" : ""}>
         <span class="desb__op-txt"><b>${esc(i.titulo)}${i.rec ? ' <span class="selo-rec">Recomendado</span>' : ""}</b><small>${esc(i.sub)}</small></span>
         <span class="desb__op-preco">${i.precoDe ? `<s>${i.precoDe}</s>` : ""}<b>${i.preco}</b></span></label>`).join("")}</div>
@@ -212,34 +207,19 @@ function agendarPopup() {
   setTimeout(() => {
     if (gerando || $("#desb").open || $("#busca").open || document.hidden) return;
     try { localStorage.setItem(chave, hoje); } catch {}
-    abrirDesbloquear(EU.gerador ? "combo" : "gerador");
+    abrirDesbloquear("gerador");
   }, 20000);
 }
 
 /* ---------- pílula do topo: muda conforme o que o cliente tem ---------- */
 function atualizarPilula() {
-  const p = $("#pilula"), falta = extrasFalta().length, total = C.extras.length + 2, tem = total - falta - (EU.gerador ? 0 : 1);
-  let txt = "", attr = "", rot = "Premium", img = "mini-ejemplo2-vaso", cta = "Ver";
-  if (!EU.gerador && EU.usadas < EU.pruebas) { rot = "Gratis para ti"; txt = EU.usadas ? `Te quedan ${EU.pruebas - EU.usadas} diseños con IA` : "Tu primer diseño con IA"; cta = "Probar"; p.href = "#generador"; }
-  else if (!EU.gerador) { rot = "Premium · IA"; txt = "Desbloquea el Generador 360"; attr = "gerador"; }
-  else if (falta) { rot = "Premium · Kit Láser Pro"; txt = `Completa tu kit · ${tem} de ${total}`; img = "mini-extra-calculadora"; attr = "combo"; }
-  p.hidden = !txt; if (!txt) return;
-  p.innerHTML = `<img src="img/${img}.webp?v=${VER}" alt=""><span class="pilula__bola">${ico("gerador")}</span><span class="pilula__txt"><small>${ico("coroa")}${rot}</small><b>${txt}</b></span><span class="pilula__cta">${cta}${ico("dir")}</span>`;
-  if (attr) { p.href = "#"; p.dataset.desbloquear = attr; } else delete p.dataset.desbloquear;
+  const p = $("#pilula");
+  p.hidden = EU.gerador; if (EU.gerador) return;
+  const teste = EU.usadas < EU.pruebas;
+  p.innerHTML = `<img src="img/mini-ejemplo2-vaso.webp?v=${VER}" alt=""><span class="pilula__bola">${ico("gerador")}</span><span class="pilula__txt"><small>${ico("coroa")}${teste ? "Gratis para ti" : "Generador 360 · IA"}</small><b>Crea diseños con tu propia foto</b></span><span class="pilula__cta">${teste ? "Probar" : "Ver"}${ico("dir")}</span>`;
+  if (teste) { p.href = "#generador"; delete p.dataset.desbloquear; } else { p.href = "#"; p.dataset.desbloquear = "gerador"; }
 }
 
-/* ---------- caixa "Tu Kit Láser Pro" ---------- */
-function caixaKit() {
-  const itens = [["Pack 360 · 600 diseños", true, ""], ["Generador 360", EU.gerador, "gerador"], ...C.extras.map(x => [x.titulo.split(":")[0], temExtra(x), x.chave])];
-  const n = itens.filter(i => i[1]).length;
-  if (n === itens.length) return "";
-  return `<section class="caixa kit"><div class="caixa__topo"><h2>Tu Kit Láser Pro</h2><small>${n} de ${itens.length}</small></div>
-    <div class="barra"><span style="width:${Math.round(n / itens.length * 100)}%"></span></div>
-    <p class="kit__num">Tienes <b>600 diseños</b>. Con todo: <b class="destaque-verde">+10.600 diseños</b> y la IA para crear los tuyos.</p>
-    <div class="kit__itens">${itens.map(([t, ok, k]) => ok ? `<span class="kit__item ok">${ico("ok")}${esc(t)}</span>`
-      : `<button class="kit__item" data-desbloquear="${k}">${ico("coroa")}${esc(t)}</button>`).join("")}</div>
-    <button class="btn btn-verde" data-desbloquear="combo" style="margin-top:12px"><span>Completar mi kit</span><span class="btn__ico">${ico("coroa")}</span></button></section>`;
-}
 const calculadora = () => `<div class="calc-mock" aria-hidden="true"><div class="calc-mock__topo">${ico("raio")}¿Cuánto cobrar?</div>
   <div class="calc-mock__linha"><span>Costo del vaso</span><b>$ 4,50</b></div><div class="calc-mock__linha"><span>Grabado · 15 min</span><b>$ 2,00</b></div>
   <div class="calc-mock__linha"><span>Diseño</span><b>$ 1,50</b></div><div class="calc-mock__preco"><span>Tu precio</span><b>$ 18,00</b></div>
@@ -258,9 +238,6 @@ function slides() {
     <div class="slide__txt"><span class="slide__marca slide__marca--falta">${ico("cadeado")}Aún no lo tienes · Generador 360</span><h2>Convierte cualquier foto en un <em>diseño para grabar</em></h2>
     <p>Personas, parejas, familias y mascotas. Sube la foto, toca "Generar" y descarga el archivo listo para tu láser.</p>
     ${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="slide__acoes">${podeGerar() ? btn(EU.usadas ? "Seguir probando gratis" : "Probar gratis", "#generador", "claro", "gerador") : ""}${btnComprar(C.generador, "¡Sí, quiero agregarlo!")}</div></div></article>`);
-  for (const x of extrasFalta()) s.push(`<article class="slide slide--falta"><div class="slide__img" style="background-image:url(${LQIP[x.banner] || ""})"><picture><source media="(max-width: 900px)" srcset="img/${x.banner}-m.webp?v=${VER}"><img src="img/${x.banner}.webp?v=${VER}" alt="" loading="lazy"></picture>${selos(x.selos || [], x.cor)}</div>
-    <div class="slide__txt"><span class="slide__marca slide__marca--falta">${ico("cadeado")}Aún no lo tienes</span><h2 class="h2-bump">${esc(x.titulo)}</h2><p>${esc(x.texto)}</p>
-    ${precoDePor(x.precoDe, x.preco, 1)}<div class="slide__acoes">${btnComprar(x, "¡Sí, quiero agregarlo!")}</div></div></article>`);
   return s;
 }
 function vitrine() {
@@ -292,20 +269,6 @@ function ligarVitrine() {
 const chaveProg = () => "p360-prog-" + EU.email;
 function lerProg() { try { return JSON.parse(localStorage.getItem(chaveProg())) || {}; } catch { return {}; } }
 function marcarProg(k) { const p = lerProg(); if (p[k]) return; p[k] = 1; try { localStorage.setItem(chaveProg(), JSON.stringify(p)); } catch {} }
-function caixaProgresso() {
-  const p = lerProg(); p.entrar = 1;
-  const t = [
-    ["entrar", "Entra a tu pack", "Ya tienes acceso a todo lo que compraste.", "#inicio"],
-    ["carpeta", "Abre tu primera carpeta", "Elige un tema en Mis diseños y descárgalo.", "#disenos"],
-    ["guia", "Aprende a grabar en 360°", "Tamaño, rotativo y prueba de material.", "#ayuda"],
-    EU.gerador ? ["gerador", "Crea tu primer diseño con IA", "Sube una foto en el Generador 360.", "#generador"]
-               : ["gerador", "Conoce el Generador 360", "Tu foto convertida en diseño para grabar.", "#generador"],
-  ];
-  const n = t.filter(x => p[x[0]]).length;
-  return `<section class="caixa"><div class="caixa__topo"><h2>${n === t.length ? "Ya dominas tu pack" : "Tus primeros pasos"}</h2><small>${n} de ${t.length}</small></div>
-    <div class="barra"><span style="width:${Math.round(n / t.length * 100)}%"></span></div>
-    ${t.map(([k, ti, d, h]) => `<a class="tarefa${p[k] ? " feita" : ""}" href="${h}"><span class="tarefa__caixa">${p[k] ? ico("ok") : ""}</span><span><b>${ti}</b><small>${d}</small></span>${p[k] ? "" : ico("dir")}</a>`).join("")}</section>`;
-}
 
 /* ---------- telas ---------- */
 const TELAS = {
@@ -320,14 +283,14 @@ const TELAS = {
         <a class="numero" href="#extras"><div class="numero__topo"><span class="numero__rotulo">Extras</span>${ico("extras")}</div><div class="numero__valor">${tem}<small>/${C.extras.length}</small></div><div class="numero__apoio">${tem < C.extras.length ? `<span class="chip chip--falta">${ico("cadeado")}Faltan ${C.extras.length - tem}</span>` : '<span class="chip chip--ok">Completo</span>'}</div></a>
         <a class="numero" href="#generador"><div class="numero__topo"><span class="numero__rotulo">Generador 360</span>${ico("gerador")}</div><div class="numero__valor">${EU.gerador ? "Activo" : "IA"}</div><div class="numero__apoio">${EU.gerador ? '<span class="chip chip--ok">Sin límite</span>' : `<span class="chip chip--azul">${ico("cadeado")}Desbloquear</span>`}</div></a>
       </div>
-      ${caixaKit()}
-      <div class="grade grade--2">${caixaProgresso()}
-        <section class="caixa"><div class="caixa__topo"><h2>Generador 360</h2><a class="caixa__link" href="#generador">${EU.gerador ? "Abrir" : "Ver más"} ${ico("dir")}</a></div>
-          ${galeria(280)}
-          <p style="color:var(--muted);font-size:13px;margin:10px 0 12px;text-align:center">Elige un ejemplo y desliza la imagen para comparar.</p>
-          ${EU.gerador ? btn("Crear un diseño", "#generador", "escuro", "gerador") : podeGerar() ? btn(EU.usadas ? `Te quedan ${EU.pruebas - EU.usadas} gratis` : "Probar gratis", "#generador", "escuro", "gerador") : btnComprar(C.generador, "Desbloquear por " + C.generador.preco)}</section></div>
-      <section><div class="caixa__topo"><h2>Temas más pedidos</h2><a class="caixa__link" href="#disenos">Ver los ${C.temas.length + C.pastas.length} temas ${ico("dir")}</a></div>
-        <div class="cartoes">${C.temas.slice(0, 4).map(cartaoTema).join("")}</div></section>
+      <div class="inicio-pilha">
+        <section class="caixa gera-home"><div>${galeria(260)}</div>
+          <div class="gera-home__txt"><span class="slide__marca">${ico("gerador")}Generador 360</span><h2>Crea diseños con tu propia foto</h2>
+          <p>Sube la foto de tu cliente y recibe el diseño listo para grabar en el vaso. Elige un ejemplo y desliza para comparar.</p>
+          ${EU.gerador ? btn("Crear un diseño", "#generador", "escuro", "gerador") : podeGerar() ? btn(EU.usadas ? `Te quedan ${EU.pruebas - EU.usadas} gratis` : "Probar gratis", "#generador", "escuro", "gerador") : btnComprar(C.generador, "Desbloquear por " + C.generador.preco)}</div></section>
+        <section class="temas-home"><div class="caixa__topo"><h2>Temas más pedidos</h2><a class="caixa__link" href="#disenos">Ver los ${C.temas.length + C.pastas.length} temas ${ico("dir")}</a></div>
+          <div class="cartoes">${C.temas.slice(0, 4).map(cartaoTema).join("")}</div></section>
+      </div>
       ${rodape()}`;
   },
 
