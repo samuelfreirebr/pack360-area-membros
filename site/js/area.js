@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 30; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 32; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -169,12 +169,14 @@ const usd = n => "US$ " + n.toFixed(2).replace(".", ",");
 /* ---------- janela Desbloquear (combo já marcado) ---------- */
 function itensVenda(foco) {
   const it = [], falta = extrasFalta();
-  if (!EU.gerador) it.push({ id: "gerador", titulo: "Generador 360", sub: "Convierte cualquier foto en arte lista para grabar", preco: C.generador.preco, precoDe: C.generador.precoDe, checkout: C.generador.checkout });
+  if (!EU.gerador) it.push({ id: "gerador", titulo: "Generador 360", sub: "Convierte cualquier foto en arte lista para grabar", preco: C.generador.preco, precoDe: C.generador.precoDe, checkout: C.generador.checkout,
+    img: "comparar", ben: [["gerador", "Diseños ilimitados con IA"], ["arquivo", "PNG y SVG listos para tu láser"], ["celular", "Desde el celular o la PC"]] });
   const x = falta.find(e => e.chave === foco);
-  if (x) it.push({ id: x.chave, titulo: x.titulo, sub: x.chamada, preco: x.preco, precoDe: x.precoDe, checkout: x.checkout });
+  if (x) it.push({ id: x.chave, titulo: x.titulo, sub: x.texto.split(". ")[0] + ".", preco: x.preco, precoDe: x.precoDe, checkout: x.checkout, img: x.arte, ben: x.beneficios });
   const soma = (EU.gerador ? 0 : valor(C.generador.preco)) + falta.reduce((t, e) => t + valor(e.preco), 0);
   if ((EU.gerador ? 0 : 1) + falta.length > 1 && valor(C.combo.preco) < soma)
-    it.push({ id: "combo", titulo: "Todo desbloqueado", sub: `${EU.gerador ? "" : "Generador 360 + "}${falta.length} herramientas`, preco: C.combo.preco, precoDe: usd(soma), checkout: C.combo.checkout, rec: 1 });
+    it.push({ id: "combo", titulo: "Todo desbloqueado", sub: `${EU.gerador ? "" : "Generador 360 + "}${falta.length} extras`, preco: C.combo.preco, precoDe: usd(soma), checkout: C.combo.checkout, rec: 1,
+      img: "capa-copos", ben: [["coroa", `${EU.gerador ? "" : "Generador 360 + "}todos los extras`], ["moeda", `Ahorras ${usd(soma - valor(C.combo.preco))}`], ["ok", "Acceso inmediato y para siempre"]] });
   return it;
 }
 function abrirDesbloquear(foco) {
@@ -186,10 +188,18 @@ function abrirDesbloquear(foco) {
       <div class="desb__opcoes">${it.map(i => `<label class="desb__op${i.rec ? " rec" : ""}"><input type="radio" name="op" value="${i.id}" ${i.id === sel ? "checked" : ""}>
         <span class="desb__op-txt"><b>${esc(i.titulo)}${i.rec ? ' <span class="selo-rec">Recomendado</span>' : ""}</b><small>${esc(i.sub)}</small></span>
         <span class="desb__op-preco">${i.precoDe ? `<s>${i.precoDe}</s>` : ""}<b>${i.preco}</b></span></label>`).join("")}</div>
-      <ul class="marcadores desb__lista"><li>Diseños ilimitados con IA</li><li>Archivos listos para tu láser (PNG y SVG)</li><li>Acceso inmediato y para siempre</li></ul>
+      <ul class="desb__lista" id="desb-ben"></ul>
       <button type="button" class="btn btn-verde btn-bloco" id="desb-ir"><span>Desbloquear ahora</span><span class="btn__ico">${ico("coroa")}</span></button>
       <p class="desb__garantia">${ico("escudo")}${C.garantia}</p></div>
-    <div class="desb__dir">${comparar("ejemplo2-foto", "ejemplo2-vaso", "Foto", "Grabado", "2/3", 230)}</div></form>`;
+    <div class="desb__dir" id="desb-img"></div></form>`;
+  const mostrar = id => {
+    const op = it.find(i => i.id === id);
+    $("#desb-img").innerHTML = op.img === "comparar" ? comparar("ejemplo2-foto", "ejemplo2-vaso", "Foto", "Grabado", "2/3", 230)
+      : `<img class="desb__arte" src="img/${op.img}.webp?v=${VER}" alt="">`;
+    $("#desb-ben").innerHTML = (op.ben || []).map(([i, t]) => `<li><span>${ico(i)}</span>${esc(t)}</li>`).join("");
+  };
+  mostrar(sel);
+  d.querySelectorAll("input[name=op]").forEach(r => r.addEventListener("change", () => mostrar(r.value)));
   $("#desb-ir").onclick = () => {
     const op = it.find(i => i.id === d.querySelector("input:checked").value);
     if (op.checkout) window.open(op.checkout, "_blank", "noopener");

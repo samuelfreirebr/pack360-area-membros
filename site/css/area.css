@@ -445,9 +445,13 @@ a.cartao--tema:hover { border-color: var(--brand); }
 .desb__op-preco s { color: #dc2626; font-size: 12px; }
 .desb__op-preco b { font: 900 1.1rem/1.1 var(--font-titulo); }
 .selo-rec { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 5px; background: #fde68a; color: #5c3d00; font-size: 10.5px; font-weight: 800; vertical-align: 2px; }
-.desb__lista { margin: 16px 0; }
+.desb__lista { display: grid; gap: 9px; margin: 16px 0; }
+.desb__lista li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.desb__lista li span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--brand-wash); color: var(--brand); flex: none; }
+.desb__lista li span .ico { width: 16px; height: 16px; }
+.desb__arte { width: 100%; max-width: 300px; border-radius: 12px; display: block; }
 .desb__garantia { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
-.desb__dir { display: grid; place-items: center; padding: 20px; background: var(--noite); }
+.desb__dir { display: grid; place-items: center; padding: 20px; background: var(--noite); min-height: 320px; }
 @media (max-width: 700px) { .desb__corpo { grid-template-columns: 1fr; } .desb__dir { order: -1; padding: 14px; } .desb__dir .comparar { --mw: 160px !important; } .desb__esq { padding: 18px 16px; } }
 
 /* bloqueado */
