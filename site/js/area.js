@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 35; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 36; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -66,15 +66,6 @@ function montarCasca() {
     <div><div class="menu__titulo">Contenido</div>${["bonos", "extras"].map(item).join("")}</div>
     <div><div class="menu__titulo">Ayuda</div>${item("ayuda")}</div>`;
   $("#menu-criar").innerHTML = `${ico(EU.gerador ? "gerador" : "cadeado")}<span>${EU.gerador ? "Crear diseño con IA" : "Desbloquear Generador"}</span>`;
-  const of = $("#menu-oferta");
-  if (!EU.gerador) {
-    of.hidden = false;
-    of.innerHTML = `<div class="mo__visual"><img src="img/banner-generador-m.webp?v=${VER}" alt="Foto convertida en grabado en un vaso"><span class="mo__selo">${ico("coroa")}Premium · IA</span></div>
-      <div class="mo__corpo"><b>Tu foto en un vaso grabado</b>
-        <ul class="mo__lista"><li>${ico("raio")}Listo para tu láser en 15 s</li><li>${ico("arquivo")}PNG y SVG para LightBurn</li></ul>
-        <div class="mo__preco"><s>${C.generador.precoDe}</s><b>${C.generador.preco}</b><small>pago único</small></div>
-        ${podeGerar() ? `<a class="mo__btn mo__btn--ouro" href="#generador">Probar gratis${ico("dir")}</a>` : `<button class="mo__btn" data-desbloquear="gerador">¡Sí, quiero agregarlo!${ico("coroa")}</button>`}</div>`;
-  } else of.hidden = true;
   const aba = (r, centro) => {
     const [nome, i] = ROTAS[r]; const curto = { generador: "Generador", extras: "Extras" }[r] || nome;
     return `<a href="#${r}" data-rota="${r}"${centro ? ' class="centro"' : ""}>${centro ? `<span class="aba__bolha">${ico(i)}</span>` : ico(i)}<span>${curto}</span></a>`;
