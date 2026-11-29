@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 44; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 45; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -119,10 +119,6 @@ function ligarBusca() {
 
 /* ---------- peças reutilizáveis ---------- */
 const cab = (t, p, acoes = "") => `<div class="cab"><div><h1>${t}</h1><p>${p}</p></div>${acoes ? `<div class="cab__acoes">${acoes}</div>` : ""}</div>`;
-const comparar = (a, b, la = "Foto", lb = "Grabado", ar = "2/3", mw = 300) => `<div class="comparar dica-mov" style="--ar:${ar};--mw:${mw}px">
-  <img src="img/${b}.webp?v=${VER}" alt="${lb}" loading="lazy"><img class="foto-topo" src="img/${a}.webp?v=${VER}" alt="${la}" loading="lazy">
-  <span class="linha"></span><em class="l1">${la}</em><em class="l2">${lb}</em>
-  <input type="range" min="0" max="100" value="50" aria-label="Desliza para comparar la foto con el grabado"></div>`;
 const anel = t => `<div class="anel" style="--t:${t}px"><svg viewBox="0 0 100 100"><circle class="trilho" cx="50" cy="50" r="46"/><circle class="arco" cx="50" cy="50" r="46"/></svg><img src="img/emblema.webp" alt=""></div>`;
 const cartaoTema = ([n, id, img]) => `<a class="cartao cartao--tema" href="${DRIVE(id)}" ${EXT}><div class="cartao__foto"><img src="img/${img}.webp?v=${VER}" alt="" loading="lazy"></div>
   <div class="cartao__corpo"><h3>${esc(n)}</h3><span class="abrir-tema">Abrir carpeta ${ico("abrir")}</span></div></a>`;
@@ -136,9 +132,11 @@ function tilesPagos() {
     + tile("Calculadora de precios", "bump-calculadora", "Para vender", !temExtra(calc), temExtra(calc) ? `href="${calc.link}" ${EXT}` : 'data-desbloquear="calculadora"');
 }
 // Exemplos do Generador: [nome, foto, grabado, proporção]
-const EXEMPLOS = [["Mamá y bebé", "ejemplo2-foto", "ejemplo2-vaso", "2/3"], ["Pareja", "ej-pareja-foto", "ej-pareja-termo", "3/4"],
-  ["Mascota", "ej-perro-foto", "ej-perro-termo", "3/4"], ["Persona", "ej-persona-foto", "ej-persona-termo", "4/5"]];
-const galeria = (mw = 260) => `<div class="galeria" data-mw="${mw}">${comparar(EXEMPLOS[0][1], EXEMPLOS[0][2], "Foto", "Grabado", EXEMPLOS[0][3], mw)}
+const EXEMPLOS = [["Mamá e hijo", "var-mama-hijo-foto", "var-mama-hijo-vaso"], ["Pareja", "var-pareja-foto", "var-pareja-vaso"],
+  ["Mascota", "var-mascota-foto", "var-mascota-vaso"], ["Familia", "var-familia-foto", "var-familia-vaso"], ["Abuelos", "var-abuelos-foto", "var-abuelos-vaso"], ["Graduado", "var-graduado-foto", "var-graduado-vaso"]];
+// antes e depois parado: o vaso grande e a foto original no canto (igual ao banner)
+const antesDepois = (f, v, mw = 300) => `<figure class="ad" style="--mw:${mw}px"><img class="ad__vaso" src="img/${v}.webp?v=${VER}" alt="Foto grabada en el vaso" loading="lazy" decoding="async"><span class="ad__foto"><img src="img/${f}.webp?v=${VER}" alt="Foto original" loading="lazy"><em>Foto</em></span></figure>`;
+const galeria = (mw = 260) => `<div class="galeria" data-mw="${mw}">${antesDepois(EXEMPLOS[0][1], EXEMPLOS[0][2], mw)}
   <div class="exemplos" style="margin-top:12px">${EXEMPLOS.map(([n, f], k) => `<button type="button" data-ex="${k}" aria-pressed="${k === 0}"><img src="img/${f}.webp?v=${VER}" alt="">${n}</button>`).join("")}</div></div>`;
 function cartaoExtra(x) {
   if (temExtra(x)) return `<div class="cartao extra extra--tem"><div class="cartao__foto"><img src="img/${x.arte || x.banner + "-m"}.webp?v=${VER}" alt="" loading="lazy"><span class="etq etq--ok selo-foto">${ico("ok")}Es tuyo</span></div>
@@ -243,7 +241,7 @@ const TELAS = {
       <div class="inicio-pilha">
         <section class="caixa gera-home"><div>${galeria(260)}</div>
           <div class="gera-home__txt"><span class="slide__marca">${ico("gerador")}Generador 360</span><h2>Crea diseños con tu propia foto</h2>
-          <p>Sube la foto de tu cliente y recibe el diseño listo para grabar en el vaso. Elige un ejemplo y desliza para comparar.</p>
+          <p>Sube la foto de tu cliente y recibe el diseño listo para grabar en el vaso. Mira algunos ejemplos.</p>
           ${EU.gerador ? btn("Crear un diseño", "#generador", "escuro", "gerador") : podeGerar() ? btn(EU.usadas ? `Te quedan ${EU.pruebas - EU.usadas} gratis` : "Probar gratis", "#generador", "escuro", "gerador") : btnComprar(C.generador, "Desbloquear por " + C.generador.preco)}</div></section>
         <section class="temas-home"><div class="caixa__topo"><h2>Temas más pedidos</h2><a class="caixa__link" href="#disenos">Ver los ${C.temas.length + C.pastas.length} temas ${ico("dir")}</a></div>
           <div class="cartoes">${C.temas.slice(0, 4).map(cartaoTema).join("")}</div></section>
@@ -312,7 +310,7 @@ const TELAS = {
         <div class="passo"><div class="passo__n">02</div><h3>Toca "Generar"</h3><p>La IA dibuja la foto en estilo grabado, con alto contraste.</p></div>
         <div class="passo"><div class="passo__n">03</div><h3>Descarga y graba</h3><p>Abres el archivo en LightBurn y grabas.</p></div></div></section>
       <section><div class="caixa__topo"><h2>Más ejemplos</h2></div><div class="grade grade--3">
-        ${EXEMPLOS.slice(1).map(([n, f, g, ar]) => `<div class="caixa"><div class="caixa__topo"><h2>${n}</h2></div>${comparar(f, g, "Foto", "Termo", ar, 320)}</div>`).join("")}
+        ${EXEMPLOS.slice(1, 6).map(([n, f, g]) => `<div class="caixa"><div class="caixa__topo"><h2>${n}</h2></div>${antesDepois(f, g, 320)}</div>`).join("")}
         <div class="caixa" style="display:flex;flex-direction:column;justify-content:center;gap:12px"><h3 style="font-size:1.2rem">¿Listo para cobrar más por cada vaso?</h3><p style="color:var(--muted);font-size:14px">Un vaso con la foto del cliente vale mucho más que un diseño genérico.</p>${btn("Desbloquear por " + C.generador.preco, C.generador.checkout, "verde", "cadeado")}</div></div></section>
       ${rodape()}`;
 
@@ -331,8 +329,8 @@ const TELAS = {
             <div class="sim">${ico("ok")}Buena luz y la cara bien visible</div><div class="sim">${ico("ok")}La foto original del celular</div>
             <div class="nao">${ico("x")}Fotos borrosas, oscuras o muy lejos</div><div class="nao">${ico("x")}Capturas de pantalla o con filtros</div></div></section>
         <section class="caixa painel-res"><div class="caixa__topo"><h2>Tu diseño</h2><small id="res-info"></small></div>
-          <div class="estado-vazio" id="vazio"><div class="so-pc dupla">${[0, 2].map(k => comparar(EXEMPLOS[k][1], EXEMPLOS[k][2], "Foto", "Grabado", EXEMPLOS[k][3], 300)).join("")}</div><div class="so-cel">${galeria(250)}</div>
-            <p><b>Así quedará tu foto.</b><br>Elige un ejemplo y desliza la imagen para comparar. Tu diseño aparece aquí en unos 15 segundos.</p></div>
+          <div class="estado-vazio" id="vazio"><div class="so-pc dupla">${[0, 1].map(k => antesDepois(EXEMPLOS[k][1], EXEMPLOS[k][2], 300)).join("")}</div><div class="so-cel">${galeria(250)}</div>
+            <p><b>Así quedará tu foto.</b><br>Tu diseño aparece aquí en unos 15 segundos.</p></div>
           <div class="carregando" id="carregando" hidden>${anel(150)}
             <h3>Tu diseño se está creando,<br>espera unos segundos</h3><p class="sub-ia" id="etapa-txt"></p>
             <ol class="etapas-ia" id="etapas-ia">${ETAPAS.map(t => `<li>${t}</li>`).join("")}</ol><div class="pontos"><i></i><i></i><i></i></div></div>
@@ -413,8 +411,8 @@ window.addEventListener("hashchange", () => EU && irPara());
 document.addEventListener("click", e => { if (EU && e.target.closest('a[href*="drive.google.com"]')) marcarProg("carpeta"); });
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-ex]"); if (!b) return;
-  const g = b.closest(".galeria"), [, f, gr, ar] = EXEMPLOS[+b.dataset.ex];
-  g.querySelector(".comparar").outerHTML = comparar(f, gr, "Foto", "Grabado", ar, +g.dataset.mw);
+  const g = b.closest(".galeria"), [, f, gr] = EXEMPLOS[+b.dataset.ex];
+  g.querySelector(".ad").outerHTML = antesDepois(f, gr, +g.dataset.mw);
   g.querySelectorAll("[data-ex]").forEach(x => x.setAttribute("aria-pressed", x === b));
 });
 document.addEventListener("click", e => {
@@ -425,11 +423,6 @@ function aviso(t) {
   let a = $("#aviso"); if (!a) { a = document.createElement("div"); a.id = "aviso"; a.className = "aviso"; a.setAttribute("role", "status"); document.body.append(a); }
   a.textContent = t; a.classList.add("on"); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove("on"), 3200);
 }
-document.addEventListener("input", e => {
-  const c = e.target.closest(".comparar"); if (!c) return;
-  c.classList.remove("dica-mov"); c.style.setProperty("--p", e.target.value + "%");
-});
-// barra de baixo escondida quando a página está no topo
 // baixa em segundo plano as imagens das outras telas (depois o clique abre na hora)
 function preCarregar() {
   const lista = [...C.bonos.map(b => b.img), ...C.extras.map(x => x.arte || x.banner + "-m"), ...C.temas.map(t => t[2]),

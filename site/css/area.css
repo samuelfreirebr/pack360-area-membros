@@ -701,7 +701,7 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
   .ferramenta .dicas { margin-top: 10px; padding-top: 10px; gap: 4px; font-size: 12.5px; }
   .painel-res { min-height: 0; }
   .painel-res .estado-vazio { gap: 8px; padding: 4px; }
-  .painel-res .comparar { height: clamp(220px, calc(100dvh - 445px), 520px); width: auto; max-width: 100%; }
+  .painel-res .ad { height: clamp(220px, calc(100dvh - 445px), 520px); width: auto; max-width: 100%; }
   .painel-res .estado-vazio > p { display: none; }
 }
 
@@ -749,7 +749,7 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
   .gera-hero__txt { flex: 0 1 auto; }
   .gera-hero__oferta { padding-left: 22px; border-left: 1px solid #24375a; }
   .so-pc { display: flex; } .so-cel { display: none; }
-  .painel-res .comparar { height: clamp(220px, calc(100dvh - 400px), 520px); }
+  .painel-res .ad { height: clamp(220px, calc(100dvh - 400px), 520px); }
 }
 
 /* oferta do Generador (prova grátis usada) */
@@ -767,9 +767,16 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 .oferta-gera__compra small .ico { width: 14px; height: 14px; }
 @media (max-width: 900px) {
   .oferta-gera { padding: 18px 16px; }
-  .oferta-gera .comparar { --mw: 210px !important; }
+  .oferta-gera .ad { --mw: 230px !important; }
   .beneficios { gap: 8px; }
   .beneficios li { padding: 8px; gap: 8px; }
   .beneficios__ico { width: 30px; height: 30px; }
   .oferta-gera__compra .btn { width: 100%; justify-content: center; }
 }
+
+/* antes e depois parado */
+.ad { position: relative; aspect-ratio: 4/5; width: 100%; max-width: var(--mw, 300px); margin: 0 auto; border-radius: var(--raio); overflow: hidden; background: #070f1d; }
+.ad__vaso { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ad__foto { position: absolute; left: 8px; bottom: 8px; width: 32%; aspect-ratio: 4/5; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 2px #fff, 0 8px 20px rgba(0,0,0,.45); }
+.ad__foto img { width: 100%; height: 100%; object-fit: cover; }
+.ad__foto em { position: absolute; left: 4px; bottom: 4px; font: 600 10px var(--font); font-style: normal; background: rgba(7,15,29,.8); color: #fff; padding: 2px 6px; border-radius: 5px; }

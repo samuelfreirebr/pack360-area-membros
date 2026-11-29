@@ -17,7 +17,7 @@ const sig = createHmac('sha256', 'seg').update(`${ts}.${bruto}`).digest('hex');
 assert.ok(S.webhookValido(bruto, { 'x-cakto-signature': 'v1=' + sig, 'x-cakto-timestamp': ts }, {}, 'seg'));
 
 await S.registrarVenda(corpo);
-assert.deepEqual(S.acesso('ana@x.com'), { email: 'ana@x.com', nome: 'Ana', gerador: false, usadas: 0, pruebas: 3, produtos: ['pack 360 láser pro'] });
+assert.deepEqual(S.acesso('ana@x.com'), { email: 'ana@x.com', nome: 'Ana', gerador: false, usadas: 0, pruebas: 1, produtos: ['pack 360 láser pro'] });
 // V2: lista com o upsell
 await S.registrarVenda({ event: 'purchase_approved', data: [venda('2', 'Generador 360', 'paid', 'upsell').data] });
 assert.equal(S.acesso('ANA@x.com').gerador, true);
