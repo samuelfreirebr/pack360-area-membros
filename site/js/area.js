@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 32; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 34; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -228,10 +228,10 @@ function agendarPopup() {
 /* ---------- pílula do topo: muda conforme o que o cliente tem ---------- */
 function atualizarPilula() {
   const p = $("#pilula"), falta = extrasFalta().length, total = C.extras.length + 2, tem = total - falta - (EU.gerador ? 0 : 1);
-  let txt = "", attr = "", rot = "Premium", img = "ejemplo2-vaso", cta = "Ver";
+  let txt = "", attr = "", rot = "Premium", img = "mini-ejemplo2-vaso", cta = "Ver";
   if (!EU.gerador && EU.usadas < EU.pruebas) { rot = "Gratis para ti"; txt = EU.usadas ? `Te quedan ${EU.pruebas - EU.usadas} diseños con IA` : "Tu primer diseño con IA"; cta = "Probar"; p.href = "#generador"; }
   else if (!EU.gerador) { rot = "Premium · IA"; txt = "Desbloquea el Generador 360"; attr = "gerador"; }
-  else if (falta) { rot = "Premium · Kit Láser Pro"; txt = `Completa tu kit · ${tem} de ${total}`; img = "extra-calculadora"; attr = "combo"; }
+  else if (falta) { rot = "Premium · Kit Láser Pro"; txt = `Completa tu kit · ${tem} de ${total}`; img = "mini-extra-calculadora"; attr = "combo"; }
   p.hidden = !txt; if (!txt) return;
   p.innerHTML = `<img src="img/${img}.webp?v=${VER}" alt=""><span class="pilula__bola">${ico("gerador")}</span><span class="pilula__txt"><small>${ico("coroa")}${rot}</small><b>${txt}</b></span><span class="pilula__cta">${cta}${ico("dir")}</span>`;
   if (attr) { p.href = "#"; p.dataset.desbloquear = attr; } else delete p.dataset.desbloquear;
@@ -259,15 +259,15 @@ const selos = (lista, cor = "#5fd3ff") => `<div class="slide__selos" style="--ac
 /* ---------- vitrine (banners que vendem o que falta) ---------- */
 function slides() {
   const s = [];
-  s.push(`<article class="slide slide--capa"><div class="slide__img"><img src="img/capa-copos.webp?v=${VER}" alt="Vasos grabados con diseños del pack" fetchpriority="high" decoding="async"></div>
+  s.push(`<article class="slide slide--capa"><div class="slide__img" style="background-image:url(${LQIP["capa-copos"]})"><picture><source media="(max-width: 900px)" srcset="img/capa-copos-m.webp?v=${VER}"><img src="img/capa-copos.webp?v=${VER}" alt="Vasos grabados con diseños del pack" fetchpriority="high" decoding="async"></picture></div>
     <div class="slide__txt"><span class="slide__marca">${ico("copo")}Pack 360 Láser Pro</span><h2>Más de 600 diseños listos para <em>grabar hoy</em></h2>
     <p>Elige un tema, descarga y graba. Todo en SVG y PNG para LightBurn, xTool y CorelDRAW.</p>
     <div class="slide__acoes">${btn("Explorar diseños", "#disenos", "claro")}</div></div></article>`);
-  if (!EU.gerador) s.push(`<article class="slide slide--falta"><div class="slide__img"><picture><source media="(max-width: 900px)" srcset="img/banner-generador-m.webp?v=${VER}"><img src="img/banner-generador.webp?v=${VER}" alt="Foto de mamá y bebé convertida en grabado en un termo"></picture>${selos(C.generador.selos, C.generador.cor)}</div>
+  if (!EU.gerador) s.push(`<article class="slide slide--falta"><div class="slide__img" style="background-image:url(${LQIP["banner-generador"]})"><picture><source media="(max-width: 900px)" srcset="img/banner-generador-m.webp?v=${VER}"><img src="img/banner-generador.webp?v=${VER}" alt="Foto de mamá y bebé convertida en grabado en un termo"></picture>${selos(C.generador.selos, C.generador.cor)}</div>
     <div class="slide__txt"><span class="slide__marca slide__marca--falta">${ico("cadeado")}Aún no lo tienes · Generador 360</span><h2>Convierte cualquier foto en un <em>diseño para grabar</em></h2>
     <p>Personas, parejas, familias y mascotas. Sube la foto, toca "Generar" y descarga el archivo listo para tu láser.</p>
     ${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="slide__acoes">${podeGerar() ? btn(EU.usadas ? "Seguir probando gratis" : "Probar gratis", "#generador", "claro", "gerador") : ""}${btnComprar(C.generador, "¡Sí, quiero agregarlo!")}</div></div></article>`);
-  for (const x of extrasFalta()) s.push(`<article class="slide slide--falta"><div class="slide__img"><picture><source media="(max-width: 900px)" srcset="img/${x.banner}-m.webp?v=${VER}"><img src="img/${x.banner}.webp?v=${VER}" alt="" loading="lazy"></picture>${selos(x.selos || [], x.cor)}</div>
+  for (const x of extrasFalta()) s.push(`<article class="slide slide--falta"><div class="slide__img" style="background-image:url(${LQIP[x.banner] || ""})"><picture><source media="(max-width: 900px)" srcset="img/${x.banner}-m.webp?v=${VER}"><img src="img/${x.banner}.webp?v=${VER}" alt="" loading="lazy"></picture>${selos(x.selos || [], x.cor)}</div>
     <div class="slide__txt"><span class="slide__marca slide__marca--falta">${ico("cadeado")}Aún no lo tienes</span><h2 class="h2-bump">${esc(x.titulo)}</h2><p>${esc(x.texto)}</p>
     ${precoDePor(x.precoDe, x.preco, 1)}<div class="slide__acoes">${btnComprar(x, "¡Sí, quiero agregarlo!")}</div></div></article>`);
   return s;
@@ -450,6 +450,7 @@ function irPara() {
   window.scrollTo(0, 0);
   if (r === "ayuda") marcarProg("guia");
   if (r === "generador" && !EU.gerador) marcarProg("gerador");
+  marcarCarregadas();
   if (r === "inicio") ligarVitrine();
   if (r === "disenos") ligarFiltro();
   if (r === "generador" && EU.gerador) ligarGerador();
@@ -513,6 +514,18 @@ document.addEventListener("input", e => {
   c.classList.remove("dica-mov"); c.style.setProperty("--p", e.target.value + "%");
 });
 ligarBusca();
+
+// imagem aparece suave quando termina de baixar (até lá fica a prévia desfocada)
+document.addEventListener("load", e => { if (e.target.tagName === "IMG") e.target.classList.add("ok"); }, true);
+function marcarCarregadas() { $$("img").forEach(i => i.complete && i.naturalWidth && i.classList.add("ok")); }
+// sem zoom no celular (pinça e toque duplo)
+["gesturestart", "gesturechange"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+let ultimoToque = 0;
+document.addEventListener("touchend", e => {
+  const t = Date.now();
+  if (t - ultimoToque < 300 && !e.target.closest("input, textarea")) e.preventDefault();
+  ultimoToque = t;
+}, { passive: false });
 
 /* ---------- Generador ---------- */
 const ETAPAS = ["Analizando tu foto", "Dibujando las líneas del grabado", "Quitando el fondo", "Preparando tus archivos para el láser"];
