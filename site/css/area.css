@@ -693,3 +693,15 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
   .abas { transition: transform .28s ease, opacity .28s ease; }
   body.no-topo .abas { transform: translateY(110%); opacity: 0; pointer-events: none; }
 }
+
+/* Generador no PC: tela inteira sem rolar */
+@media (min-width: 901px) {
+  .prueba-faixa { padding: 8px 10px 8px 14px; margin-top: 14px; }
+  .prueba-faixa .btn { min-height: 34px; }
+  .ferramenta .subir { padding: 16px 14px; }
+  .ferramenta .dicas { margin-top: 10px; padding-top: 10px; gap: 4px; font-size: 12.5px; }
+  .painel-res { min-height: 0; }
+  .painel-res .estado-vazio { gap: 8px; padding: 4px; }
+  .painel-res .comparar { height: clamp(220px, calc(100dvh - 445px), 520px); width: auto; max-width: 100%; }
+  .painel-res .estado-vazio > p { display: none; }
+}
