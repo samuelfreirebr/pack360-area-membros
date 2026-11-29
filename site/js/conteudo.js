@@ -9,6 +9,7 @@ const CONTEUDO = {
 
   // Generador 360 (upsell). checkout = link da Cakto para quem ainda não comprou.
   generador: {
+    selos: [["refazer", "Foto → grabado en 15 s"], ["arquivo", "PNG + SVG"]], cor: "#f2c94c",
     preco: "US$ 19,90", precoDe: "US$ 39,90",  // precoDe: valor anterior (riscado). CONFIRMAR
     checkout: "https://orbita-laser-360.vercel.app/bienvenido",
   },
@@ -55,18 +56,18 @@ const CONTEUDO = {
   extras: [
     { chave: "calculadora", titulo: "Calculadora de Precios para Vasos Láser", chamada: "Sabe exactamente cuánto cobrar por cada vaso",
       texto: "Descubre en 1 minuto cuánto cobrar por cada vaso o termo grabado y cuánto vas a ganar al mes. Funciona en el celular y con la moneda de tu país.",
-      preco: "US$ 3,90", precoDe: "US$ 9,90", banner: "banner-calculadora", arte: "extra-calculadora", img: "bump-calculadora", link: "https://calculadora-precios-laser.vercel.app", checkout: "" },
+      preco: "US$ 3,90", precoDe: "US$ 9,90", selos: [["relogio", "Precio en 1 minuto"], ["moeda", "Con tu moneda"]], cor: "#4ade80", banner: "banner-calculadora", arte: "extra-calculadora", img: "bump-calculadora", link: "https://calculadora-precios-laser.vercel.app", checkout: "" },
     { chave: "foto a grabado|mascota", titulo: "De foto a grabado: la mascota de tu cliente", chamada: "Graba la mascota de tus clientes en sus vasos",
       texto: "Tu cliente te manda la foto de su perro o su gato y tú la conviertes en un grabado que lo va a emocionar. Paso a paso, aunque no sepas diseñar.",
-      preco: "US$ 3,90", precoDe: "US$ 9,90", banner: "banner-mascota", arte: "extra-mascota", img: "bump-foto-a-grabado", link: "https://de-foto-a-grabado.vercel.app", checkout: "" },
+      preco: "US$ 3,90", precoDe: "US$ 9,90", selos: [["pata", "Perros y gatos"], ["passos", "Paso a paso"]], cor: "#fb923c", banner: "banner-mascota", arte: "extra-mascota", img: "bump-foto-a-grabado", link: "https://de-foto-a-grabado.vercel.app", checkout: "" },
     { chave: "fechas", titulo: "Pack Fechas Especiales", chamada: "Diseños listos para cada fecha que vende",
       texto: "Diseños 360° para Día de la Madre, Día del Padre, Día de la Mujer, San Valentín y graduaciones. Llega a cada fecha con el vaso listo para ofrecer.",
-      preco: "US$ 3,90", precoDe: "US$ 9,90", banner: "banner-fechas", arte: "extra-fechas", img: "bump-fechas", link: "https://pack-fechas-especiales.vercel.app", checkout: "" },
+      preco: "US$ 3,90", precoDe: "US$ 9,90", selos: [["calendario", "5 fechas que venden"], ["coracao", "30 diseños"]], cor: "#f472b6", banner: "banner-fechas", arte: "extra-fechas", img: "bump-fechas", link: "https://pack-fechas-especiales.vercel.app", checkout: "" },
     { chave: "mdf|madera", titulo: "+10.000 archivos para MDF y madera", chamada: "Sácale más provecho a tu láser con MDF y madera",
       texto: "Archivos listos para cortar y grabar en MDF y madera: cajas, mandalas, letreros y recuerdos. Compatibles con LightBurn y GRBL.",
-      preco: "US$ 3,90", precoDe: "US$ 19,90", banner: "banner-mdf", arte: "extra-mdf", img: "bump-mdf", link: "https://pack-mdf-10000.vercel.app", checkout: "" },
+      preco: "US$ 3,90", precoDe: "US$ 19,90", selos: [["arquivo", "+10.000 archivos"], ["corte", "SVG + DXF para corte"]], cor: "#e0a860", banner: "banner-mdf", arte: "extra-mdf", img: "bump-mdf", link: "https://pack-mdf-10000.vercel.app", checkout: "" },
     { chave: "actualiza", titulo: "Actualizaciones exclusivas", chamada: "Recibe los diseños nuevos cada mes",
       texto: "Recibe los diseños nuevos que agregamos al pack cada mes y ten siempre temas frescos para ofrecer a tus clientes.",
-      preco: "US$ 2,90", precoDe: "US$ 7,90", banner: "banner-actualizaciones", arte: "extra-actualizaciones", img: "bump-actualizaciones", link: "", checkout: "" },
+      preco: "US$ 2,90", precoDe: "US$ 7,90", selos: [["calendario", "Nuevos cada mes"], ["mail", "Directo a tu correo"]], cor: "#a78bfa", banner: "banner-actualizaciones", arte: "extra-actualizaciones", img: "bump-actualizaciones", link: "", checkout: "" },
   ],
 };

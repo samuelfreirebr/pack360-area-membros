@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 17; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 19; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -29,6 +29,15 @@ const P = {
   refazer: '<path d="M19.5 11.5a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v5h-5"/>', copo: '<path d="M7 4.5h10l-1.3 15h-7.4z"/><path d="M7.4 9h9.2"/>',
   raio: '<path d="M13 3.5 6 13h5l-1 7.5L17 11h-5z"/>', escudo: '<path d="M12 3.5 5 6.5v5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9v-5z"/><path d="m9 12 2 2 4-4.5"/>',
   coroa: '<path d="M4 17.5 3.2 8.2l4.9 3.6L12 5.5l3.9 6.3 4.9-3.6-.8 9.3z"/><path d="M4.5 20.5h15"/>',
+  relogio: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.8M9.5 3.5h5"/>',
+  moeda: '<circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.2c-.5-.8-1.5-1.2-2.6-1.2-1.6 0-2.7.8-2.7 2s1 1.6 2.7 2c1.7.4 2.8.9 2.8 2.1s-1.2 2-2.8 2c-1.2 0-2.3-.5-2.8-1.3M12 6.5v1.5M12 16v1.5"/>',
+  pata: '<circle cx="7" cy="10" r="1.8"/><circle cx="10.5" cy="6.5" r="1.8"/><circle cx="14.5" cy="6.5" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M8.5 17.5c0-2.5 1.6-5 3.5-5s3.5 2.5 3.5 5c0 1.5-1.5 2-3.5 2s-3.5-.5-3.5-2z"/>',
+  passos: '<path d="M5 18.5h4v-4h4v-4h4v-4h3"/>',
+  calendario: '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  coracao: '<path d="M12 19.5s-7.5-4.4-7.5-9.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 2.5c0 5-7.5 9.4-7.5 9.4z"/>',
+  arquivo: '<path d="M14 3.5H7.5A1.5 1.5 0 0 0 6 5v14a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V7.5z"/><path d="M14 3.5v4h4M9 13h6M9 16.5h4"/>',
+  corte: '<circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8.3 15.7 18 4M15.7 15.7 6 4"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>',
   celular: '<rect x="7" y="3.5" width="10" height="17" rx="2"/><path d="M11 17.5h2"/>',
 };
 const ico = (n, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
@@ -231,18 +240,20 @@ const calculadora = () => `<div class="calc-mock" aria-hidden="true"><div class=
   <div class="calc-mock__linha"><span>Diseño</span><b>$ 1,50</b></div><div class="calc-mock__preco"><span>Tu precio</span><b>$ 18,00</b></div>
   <div class="calc-mock__ganho">Ganancia <b>+ $ 10,00</b> por vaso</div><div class="calc-mock__botoes"><span>Recalcular</span><span class="ok">Aceptar precio</span></div></div>`;
 
+const selos = (lista, cor = "#5fd3ff") => `<div class="slide__selos" style="--acc:${cor}">${lista.map(([i, t]) => `<span>${ico(i)}${esc(t)}</span>`).join("")}</div>`;
+
 /* ---------- vitrine (banners que vendem o que falta) ---------- */
 function slides() {
   const s = [];
-  s.push(`<article class="slide"><div class="slide__img"><img src="img/capa-copos.webp?v=${VER}" alt="Vasos grabados con diseños del pack"></div>
+  s.push(`<article class="slide slide--capa"><div class="slide__img"><img src="img/capa-copos.webp?v=${VER}" alt="Vasos grabados con diseños del pack">${selos([["disenos", "+600 diseños 360°"], ["arquivo", "SVG · PNG · DXF"]])}</div>
     <div class="slide__txt"><span class="slide__marca">${ico("copo")}Pack 360 Láser Pro</span><h2>Más de 600 diseños listos para <em>grabar hoy</em></h2>
     <p>Elige un tema, descarga y graba. Todo en SVG y PNG para LightBurn, xTool y CorelDRAW.</p>
     <div class="slide__acoes">${btn("Explorar diseños", "#disenos", "claro")}</div></div></article>`);
-  if (!EU.gerador) s.push(`<article class="slide slide--falta"><div class="slide__img"><picture><source media="(max-width: 900px)" srcset="img/banner-generador-m.webp?v=${VER}"><img src="img/banner-generador.webp?v=${VER}" alt="Foto de mamá y bebé convertida en grabado en un termo"></picture></div>
+  if (!EU.gerador) s.push(`<article class="slide slide--falta"><div class="slide__img"><picture><source media="(max-width: 900px)" srcset="img/banner-generador-m.webp?v=${VER}"><img src="img/banner-generador.webp?v=${VER}" alt="Foto de mamá y bebé convertida en grabado en un termo"></picture>${selos(C.generador.selos, C.generador.cor)}</div>
     <div class="slide__txt"><span class="slide__marca slide__marca--falta">${ico("cadeado")}Aún no lo tienes · Generador 360</span><h2>Convierte cualquier foto en un <em>diseño para grabar</em></h2>
     <p>Personas, parejas, familias y mascotas. Sube la foto, toca "Generar" y descarga el archivo listo para tu láser.</p>
     ${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="slide__acoes">${podeGerar() ? btn(EU.usadas ? "Seguir probando gratis" : "Probar gratis", "#generador", "claro", "gerador") : ""}${btnComprar(C.generador, "Comprar ahora")}</div></div></article>`);
-  for (const x of extrasFalta()) s.push(`<article class="slide slide--falta"><div class="slide__img"><picture><source media="(max-width: 900px)" srcset="img/${x.banner}-m.webp?v=${VER}"><img src="img/${x.banner}.webp?v=${VER}" alt="" loading="lazy"></picture></div>
+  for (const x of extrasFalta()) s.push(`<article class="slide slide--falta"><div class="slide__img"><picture><source media="(max-width: 900px)" srcset="img/${x.banner}-m.webp?v=${VER}"><img src="img/${x.banner}.webp?v=${VER}" alt="" loading="lazy"></picture>${selos(x.selos || [], x.cor)}</div>
     <div class="slide__txt"><span class="slide__marca slide__marca--falta">${ico("cadeado")}Aún no lo tienes</span><h2>${esc(x.chamada)}</h2><p>${esc(x.texto)}</p>
     ${precoDePor(x.precoDe, x.preco, 1)}<div class="slide__acoes">${btnComprar(x, "Comprar ahora")}</div></div></article>`);
   return s;
