@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 34; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 35; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -474,6 +474,7 @@ function abrirApp(eu) {
   montarCasca(); atualizarPilula(); agendarPopup();
   $("#login").hidden = true; $("#app").hidden = false;
   irPara(); setTimeout(() => carga(false), 300);
+  setTimeout(() => (window.requestIdleCallback || setTimeout)(preCarregar), 1500);
 }
 async function sair() { await api("/api/sair").catch(() => {}); location.hash = ""; location.reload(); }
 $("#selos-login").innerHTML = `<span>${ico("escudo")}Acceso seguro</span><span>${ico("celular")}Celular y PC</span>`;
@@ -514,6 +515,17 @@ document.addEventListener("input", e => {
   c.classList.remove("dica-mov"); c.style.setProperty("--p", e.target.value + "%");
 });
 ligarBusca();
+// barra de baixo escondida quando a página está no topo
+const topo = () => document.body.classList.toggle("no-topo", scrollY < 40);
+addEventListener("scroll", topo, { passive: true }); topo();
+// baixa em segundo plano as imagens das outras telas (depois o clique abre na hora)
+function preCarregar() {
+  const lista = [...C.bonos.map(b => b.img), ...C.extras.map(x => x.arte || x.banner + "-m"), ...C.temas.map(t => t[2]),
+    ...EXEMPLOS.flatMap(e => [e[1], e[2]]), "banner-generador-m"].map(n => `img/${n}.webp?v=${VER}`);
+  let i = 0;
+  const proximo = () => { if (i >= lista.length) return; const im = new Image(); im.onload = im.onerror = proximo; im.src = lista[i++]; };
+  for (let k = 0; k < 3; k++) proximo();   // 3 por vez para não travar a tela atual
+}
 
 // imagem aparece suave quando termina de baixar (até lá fica a prévia desfocada)
 document.addEventListener("load", e => { if (e.target.tagName === "IMG") e.target.classList.add("ok"); }, true);

@@ -622,7 +622,7 @@ details p { padding: 0 4px 14px; color: var(--muted); font-size: var(--t-small);
   .cartoes--3 .cartao__foto { aspect-ratio: 16/10; }
   .cartoes--3 .cartao__foto img { object-fit: cover; }
   .slide__img { order: 0; min-height: 0; aspect-ratio: 4/3; align-self: start; width: 100%; }
-  .slide__img img { -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 62%, transparent 100%); }
+  .slide__img { -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, rgba(0,0,0,.6) 78%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 55%, rgba(0,0,0,.6) 78%, transparent 100%); }
   .calc-mock { left: 4%; width: 150px; padding: 8px; font-size: 9.5px; }
   .calc-mock__linha { padding: 3px 0; }
   .calc-mock__preco b { font-size: 16px; }
@@ -686,4 +686,10 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
   .desb__lista li span { width: 24px; height: 24px; }
   .desb__garantia { margin-top: 6px; font-size: 11.5px; }
   .desb__fechar { width: 30px; height: 30px; }
+}
+
+/* barra de baixo: some no topo da página, aparece ao rolar */
+@media (max-width: 900px) {
+  .abas { transition: transform .28s ease, opacity .28s ease; }
+  body.no-topo .abas { transform: translateY(110%); opacity: 0; pointer-events: none; }
 }
