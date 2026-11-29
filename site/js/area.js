@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 46; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 48; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -231,6 +231,16 @@ function lerProg() { try { return JSON.parse(localStorage.getItem(chaveProg())) 
 function marcarProg(k) { const p = lerProg(); if (p[k]) return; p[k] = 1; try { localStorage.setItem(chaveProg(), JSON.stringify(p)); } catch {} }
 
 /* ---------- telas ---------- */
+// painel azul do Generador (quem ainda não comprou)
+const ofertaGera = () => `<section class="oferta-escura oferta-gera"><div class="oferta-gera__txt">
+    <span class="gera-hero__marca">${ico("coroa")}Generador 360 · IA</span>
+    <h2>Tu cliente manda la foto. <em>En segundos</em> tienes el diseño.</h2>
+    <p>${podeGerar() ? "Pruébalo gratis: sube una foto y mira cómo queda grabada en el vaso." : "Ya usaste tu prueba gratis. Desbloquéalo y crea todos los diseños que quieras."}</p>
+    <ul class="beneficios">${[["gerador", "Ilimitado", "Todos los diseños que quieras"], ["arquivo", "PNG y SVG", "Listos para LightBurn"], ["raio", "En 15 segundos", "Desde el celular o la PC"], ["moeda", "Vende más", "Cobra más por cada vaso"]]
+      .map(([i, t, s]) => `<li><span class="beneficios__ico">${ico(i)}</span><span><b>${t}</b><small>${s}</small></span></li>`).join("")}</ul>
+    <div class="oferta-gera__compra">${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="gera-hero__botoes">${podeGerar() ? `<button type="button" class="btn btn-claro" data-ir-teste><span>Probar gratis</span><span class="btn__ico">${ico("subir")}</span></button>` : ""}${btnComprar(C.generador, "¡Sí, quiero agregarlo!")}</div><small>${ico("escudo")}Pago único · 7 días de garantía</small></div></div>
+    <div class="oferta-gera__vis">${galeria(260)}</div></section>`;
+
 const TELAS = {
   inicio() {
     const nome = (EU.nome || "").split(" ")[0];
@@ -302,15 +312,8 @@ const TELAS = {
   },
 
   generador() {
-    if (!podeGerar()) return `<section class="oferta-escura oferta-gera"><div class="oferta-gera__txt">
-        <span class="gera-hero__marca">${ico("coroa")}Generador 360 · IA</span>
-        <h2>Tu cliente manda la foto. <em>En segundos</em> tienes el diseño.</h2>
-        <p>Ya usaste tu prueba gratis. Desbloquéalo y crea todos los diseños que quieras.</p>
-        <ul class="beneficios">${[["gerador", "Ilimitado", "Todos los diseños que quieras"], ["arquivo", "PNG y SVG", "Listos para LightBurn"], ["raio", "En 15 segundos", "Desde el celular o la PC"], ["moeda", "Vende más", "Cobra más por cada vaso"]]
-          .map(([i, t, s]) => `<li><span class="beneficios__ico">${ico(i)}</span><span><b>${t}</b><small>${s}</small></span></li>`).join("")}</ul>
-        <div class="oferta-gera__compra">${precoDePor(C.generador.precoDe, C.generador.preco, 1)}${btnComprar(C.generador, "¡Sí, quiero agregarlo!")}<small>${ico("escudo")}Pago único · 7 días de garantía</small></div></div>
-        <div class="oferta-gera__vis">${galeria(260)}</div></section>
-      <section><div class="caixa__topo"><h2>Así funciona</h2></div><div class="passos">
+    if (!podeGerar()) return ofertaGera()
+      + `      <section><div class="caixa__topo"><h2>Así funciona</h2></div><div class="passos">
         <div class="passo"><div class="passo__n">01</div><h3>Sube la foto</h3><p>Desde tu celular o tu computadora.</p></div>
         <div class="passo"><div class="passo__n">02</div><h3>Toca "Generar"</h3><p>La IA dibuja la foto en estilo grabado, con alto contraste.</p></div>
         <div class="passo"><div class="passo__n">03</div><h3>Descarga y graba</h3><p>Abres el archivo en LightBurn y grabas.</p></div></div></section>
@@ -319,11 +322,10 @@ const TELAS = {
         <div class="caixa" style="display:flex;flex-direction:column;justify-content:center;gap:12px"><h3 style="font-size:1.2rem">¿Listo para cobrar más por cada vaso?</h3><p style="color:var(--muted);font-size:14px">Un vaso con la foto del cliente vale mucho más que un diseño genérico.</p>${btn("Desbloquear por " + C.generador.preco, C.generador.checkout, "verde", "cadeado")}</div></div></section>
       ${rodape()}`;
 
-    return `<section class="gera-hero"><img class="gera-hero__img" src="img/carga-copo.webp?v=${VER}" alt="">
+    return (EU.gerador ? `<section class="gera-hero"><img class="gera-hero__img" src="img/carga-copo.webp?v=${VER}" alt="">
       <div class="gera-hero__txt"><span class="gera-hero__marca">${ico("coroa")}Generador 360 · IA</span><h1>Tu foto, grabada en un vaso</h1>
-        <p>${EU.gerador ? "Sube una foto y recibe el diseño listo para tu láser. Crea todos los que quieras." : "Sube una foto y mira gratis cómo queda grabada en el vaso."}</p></div>
-      ${EU.gerador ? "" : `<div class="gera-hero__oferta">${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="gera-hero__botoes">${podeGerar() ? `<button type="button" class="btn btn-claro" data-ir-teste><span>Probar gratis</span><span class="btn__ico">${ico("subir")}</span></button>` : ""}${btnComprar(C.generador, "Desbloquear sin límite")}</div><small>Pago único · diseños ilimitados</small></div>`}</section>
-    <div class="etapas" id="etapas"><div data-s="1"><i>1</i>Tu foto</div><hr><div data-s="2"><i>2</i>Genera</div><hr><div data-s="3"><i>3</i>${EU.gerador ? "Descarga" : "Míralo en el vaso"}</div></div>
+        <p>Sube una foto y recibe el diseño listo para tu láser. Crea todos los que quieras.</p></div></section>` : ofertaGera())
+    + `    <div class="etapas" id="etapas"><div data-s="1"><i>1</i>Tu foto</div><hr><div data-s="2"><i>2</i>Genera</div><hr><div data-s="3"><i>3</i>${EU.gerador ? "Descarga" : "Míralo en el vaso"}</div></div>
       <div class="ferramenta" style="margin-top:14px">
         <section class="caixa"><div class="caixa__topo"><h2>Tu foto</h2></div>
           <label class="subir" id="subir" tabindex="0"><input type="file" accept="image/*" id="arquivo" hidden>${ico("subir")}
@@ -371,7 +373,7 @@ function irPara() {
   marcarCarregadas();
   if (r === "inicio") ligarVitrine();
   if (r === "disenos") ligarFiltro();
-  if (r === "generador" && EU.gerador) ligarGerador();
+  if (r === "generador" && $("#subir")) ligarGerador();   // vale também para a prova grátis
 }
 function ligarFiltro() {
   $("#filtro").addEventListener("input", e => {
@@ -551,7 +553,7 @@ function mostrarResultado() {
   if (res.mockup) desenharMockup();
   else { vista("#c-normal", res.mask.normal, res.w, res.h, [0, 0, 0]); vista("#c-negativo", res.mask.negativo, res.w, res.h, [205, 208, 212]); }
   desenharDescargas();
-  estado("resultado"); $("#btn-outra").disabled = !foto; $("#res-info").textContent = `${res.w} × ${res.h} px`;
+  estado("resultado"); $("#btn-outra").disabled = !foto; $("#res-info").textContent = res.mockup ? "" : `${res.w} × ${res.h} px`;
   if (!podeGerar()) { $("#btn-outra").removeAttribute("disabled"); $("#btn-outra").dataset.desbloquear = "gerador"; $("#btn-outra").querySelector("span").textContent = "Crear más diseños"; }
   passos();
 }
@@ -572,7 +574,7 @@ async function desenharMockup() {
   for (let i = 0; i < m.length; i++) if (m[i]) { const p = i * 4; d.data[p] = 214; d.data[p + 1] = 218; d.data[p + 2] = 224; d.data[p + 3] = 255; }
   arte.getContext("2d").putImageData(d, 0, 0);
   // área gravável medida na foto do copo (896×1200): centro x 446, de y 340 a 910
-  const L = 300, A = 570, e = Math.min(L / res.w, A / res.h), w = res.w * e, h = res.h * e, cx = 446, y0 = 340 + (A - h) / 2, T = 1.05;
+  const L = 320, A = 580, e = Math.min(L / res.w, A / res.h), w = res.w * e, h = res.h * e, cx = 446, y0 = 340 + (A - h) / 2, T = 1.05;
   const px = u => cx + Math.sin(u * T) / Math.sin(T) * w / 2;   // curva do cilindro: laterais comprimidas
   for (let s = 0; s < w; s++) {
     const u = s / w * 2 - 1, x1 = px(u), x2 = px((s + 1) / w * 2 - 1);
@@ -584,7 +586,7 @@ async function desenharMockup() {
 function desenharDescargas() {
   const b = (q, txt, tipo) => `<button class="btn btn-${tipo}" data-baixar="${q}"><span>${txt}</span><span class="btn__ico">${ico("baixar")}</span></button>`;
   $("#descargas").innerHTML = res.mockup
-    ? `<button class="btn btn-verde" data-desbloquear="gerador" style="grid-column:1/-1"><span>Quiero el archivo para mi láser · ${C.generador.preco}</span><span class="btn__ico">${ico("coroa")}</span></button>
+    ? `<button class="btn btn-verde" data-desbloquear="gerador" style="grid-column:1/-1"><span>Quiero el archivo · ${C.generador.preco}</span><span class="btn__ico">${ico("coroa")}</span></button>
        <p class="nota" style="grid-column:1/-1;margin:0;text-align:center">Generador 360: diseños ilimitados en PNG y SVG, pago único.</p>`
     : b("normal-png", "PNG madera / acero", "verde") + b("negativo-png", "PNG termo pintado", "verde") + b("normal-svg", "SVG madera / acero", "vazado") + b("negativo-svg", "SVG termo pintado", "vazado");
   $$("#descargas [data-baixar]").forEach(x => x.onclick = () => baixar(x));

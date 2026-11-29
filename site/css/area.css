@@ -791,3 +791,5 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
   .gera-hero__botoes .btn { min-height: 40px; font-size: 14px; }
   .etapas { display: none; }
 }
+#descargas .btn { max-width: 100%; min-width: 0; }
+#descargas .btn span:first-child { white-space: normal; }
