@@ -209,7 +209,7 @@ function atualizarPilula() {
   else if (!EU.gerador) { rot = "Premium · IA"; txt = "Desbloquea el Generador 360"; attr = "gerador"; }
   else if (falta) { rot = "Premium · Kit Láser Pro"; txt = `Completa tu kit · ${tem} de ${total}`; img = "extra-calculadora"; attr = "combo"; }
   p.hidden = !txt; if (!txt) return;
-  p.innerHTML = `<img src="img/${img}.webp" alt=""><span class="pilula__txt"><small>${ico("coroa")}${rot}</small><b>${txt}</b></span><span class="pilula__cta">${cta}${ico("dir")}</span>`;
+  p.innerHTML = `<img src="img/${img}.webp" alt=""><span class="pilula__bola">${ico("gerador")}</span><span class="pilula__txt"><small>${ico("coroa")}${rot}</small><b>${txt}</b></span><span class="pilula__cta">${cta}${ico("dir")}</span>`;
   if (attr) { p.href = "#"; p.dataset.desbloquear = attr; } else delete p.dataset.desbloquear;
 }
 
