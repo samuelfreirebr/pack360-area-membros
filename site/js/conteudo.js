@@ -43,12 +43,12 @@ const CONTEUDO = {
 
   // Bônus (copy da página de vendas). Incluídos para todo comprador.
   bonos: [
-    { n: 1, titulo: "Pack Animales", texto: "Perros, gatos, caballos y fauna latina en vectores 360°.", valor: "US$ 5,90", img: "cat-animales", link: DRIVE("18u1ZqVU7uKiVJMbSOT-5iC4eX7LzuEl8") },
-    { n: 2, titulo: "Pack Navidad", texto: "Diseños para regalos, empresas e intercambios.", valor: "US$ 6,90", img: "bono-navidad", link: DRIVE("1A0mKWgc8UM45ev1xHk7tXceoK23IawVP") },
-    { n: 3, titulo: "Tipografías y nombres para grabar", texto: "Fuentes con licencia comercial listas para personalizar vasos con nombres y fechas.", valor: "US$ 4,90", img: "bono-tipografias", link: DRIVE("1OoZZKE6Gu1QYMAEar842mv7OFUcoP-X2") },
-    { n: 4, titulo: "Catálogo para WhatsApp", texto: "Imágenes numeradas para que tu cliente elija fácil.", valor: "US$ 6,90", img: "bono-catalogo", link: DRIVE("1OoZZKE6Gu1QYMAEar842mv7OFUcoP-X2") },
-    { n: 5, titulo: "30 mensajes que venden", texto: "Cotiza, pide anticipo y recupera clientes indecisos.", valor: "US$ 3,90", img: "bono-mensajes", link: DRIVE("1OoZZKE6Gu1QYMAEar842mv7OFUcoP-X2") },
-    { n: 6, titulo: "Guía 360° y pruebas", texto: "Mide vasos rectos y cónicos y calibra antes de grabar.", valor: "US$ 4,90", img: "bono-guia", link: DRIVE("1OoZZKE6Gu1QYMAEar842mv7OFUcoP-X2") },
+    { n: 1, titulo: "Pack Animales", texto: "Perros, gatos, caballos y fauna latina en vectores 360°.", valor: "US$ 5,90", img: "cat-animales", link: "https://bono-pack-animales.vercel.app" },
+    { n: 2, titulo: "Pack Navidad", texto: "Diseños para regalos, empresas e intercambios.", valor: "US$ 6,90", img: "bono-navidad", link: "https://bono-pack-navidad.vercel.app" },
+    { n: 3, titulo: "Tipografías y nombres para grabar", texto: "Fuentes con licencia comercial listas para personalizar vasos con nombres y fechas.", valor: "US$ 4,90", img: "bono-tipografias", link: "https://bono-tipografias.vercel.app" },
+    { n: 4, titulo: "Catálogo para WhatsApp", texto: "Imágenes numeradas para que tu cliente elija fácil.", valor: "US$ 6,90", img: "bono-catalogo", link: "https://bono-catalogo-whatsapp.vercel.app" },
+    { n: 5, titulo: "30 mensajes que venden", texto: "Cotiza, pide anticipo y recupera clientes indecisos.", valor: "US$ 3,90", img: "bono-mensajes", link: "https://bono-30-mensajes.vercel.app" },
+    { n: 6, titulo: "Guía 360° y pruebas", texto: "Mide vasos rectos y cónicos y calibra antes de grabar.", valor: "US$ 4,90", img: "bono-guia", link: "https://bono-guia-360.vercel.app" },
   ],
 
   // Extras = order bumps: título, "¡SÍ! Quiero…" e descrição IGUAIS ao checkout (MDF com o número real: +10.000). Liberado só para quem comprou.
