@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 39; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 40; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -68,7 +68,7 @@ function montarCasca() {
   $("#menu-criar").innerHTML = `${ico(EU.gerador ? "gerador" : "cadeado")}<span>${EU.gerador ? "Crear diseño con IA" : "Desbloquear Generador"}</span>`;
   const aba = (r, centro) => {
     const [nome, i] = ROTAS[r]; const curto = { generador: "Generador", extras: "Extras" }[r] || nome;
-    return `<a href="#${r}" data-rota="${r}"${centro ? ' class="centro"' : ""}>${centro ? `<span class="aba__bolha">${ico(i)}</span>` : ico(i)}<span>${curto}</span></a>`;
+    return `<a href="#${r}" data-rota="${r}"${centro ? ' class="destaque"' : ""}>${ico(i)}<span>${curto}</span></a>`;
   };
   $("#abas").innerHTML = ["inicio", "generador", "bonos", "extras"].map(r => aba(r, r === "generador")).join("");
   $$("[data-sair]").forEach(b => { b.innerHTML = ico("sair"); b.onclick = sair; });
