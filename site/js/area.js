@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 19; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 21; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -245,7 +245,7 @@ const selos = (lista, cor = "#5fd3ff") => `<div class="slide__selos" style="--ac
 /* ---------- vitrine (banners que vendem o que falta) ---------- */
 function slides() {
   const s = [];
-  s.push(`<article class="slide slide--capa"><div class="slide__img"><img src="img/capa-copos.webp?v=${VER}" alt="Vasos grabados con diseños del pack">${selos([["disenos", "+600 diseños 360°"], ["arquivo", "SVG · PNG · DXF"]])}</div>
+  s.push(`<article class="slide slide--capa"><div class="slide__img"><img src="img/capa-copos.webp?v=${VER}" alt="Vasos grabados con diseños del pack"></div>
     <div class="slide__txt"><span class="slide__marca">${ico("copo")}Pack 360 Láser Pro</span><h2>Más de 600 diseños listos para <em>grabar hoy</em></h2>
     <p>Elige un tema, descarga y graba. Todo en SVG y PNG para LightBurn, xTool y CorelDRAW.</p>
     <div class="slide__acoes">${btn("Explorar diseños", "#disenos", "claro")}</div></div></article>`);
