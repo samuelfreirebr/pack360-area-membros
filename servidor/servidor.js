@@ -208,6 +208,14 @@ async function rotas(req, res) {
     await salvar();
     return json(res, 200, { importados: n });
   }
+  // zera a prova grátis de um e-mail (para testar de novo)
+  if (p === '/api/admin/zerar-teste' && req.method === 'POST' && admin(req)) {
+    const c = db.clientes[limpa(JSON.parse(await lerCorpo(req, 2e3) || '{}').email)];
+    if (!c) return json(res, 404, { erro: 'email' });
+    const antes = c.geracoes?.total || 0;
+    c.geracoes = { total: 0, dia: '', hoje: 0 }; await salvar();
+    return json(res, 200, { ok: true, antes });
+  }
   // grava o secret de um webhook da Cakto (vale junto com o CAKTO_SECRET da stack)
   if (p === '/api/admin/segredo-cakto' && req.method === 'POST' && admin(req)) {
     const { segredo } = JSON.parse(await lerCorpo(req, 2e3) || '{}');
