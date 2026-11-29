@@ -543,7 +543,7 @@ a.cartao--tema:hover { border-color: var(--brand); }
 .resultado figcaption { font-size: 12.5px; padding: 8px 10px; border-top: 1px solid var(--line); line-height: 1.35; }
 .resultado figcaption span { color: var(--muted); }
 .blanco { background: #fff; } .oscuro { background: var(--termo); }
-.descargas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.descargas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
 .descargas .btn { font-size: 13px; padding-left: .9rem; }
 .nota { font-size: 13px; color: var(--ink-2); background: var(--bg-2); border-radius: var(--raio); padding: 11px 12px; margin-top: 12px; }
 .historial { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
@@ -646,7 +646,7 @@ details p { padding: 0 4px 14px; color: var(--muted); font-size: var(--t-small);
   @keyframes brilho { 50% { box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px #8ccaf7, 0 6px 28px rgba(26,143,230,.8); } }
 }
 @media (max-width: 420px) {
-  .descargas { grid-template-columns: 1fr; }
+  .descargas { grid-template-columns: minmax(0, 1fr); }
   .regra { grid-template-columns: 1fr; }
   .etapas div { padding: 4px 9px 4px 4px; font-size: 12px; }
 }
@@ -725,8 +725,8 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 
 /* teste grátis: a foto gravada no vaso */
 .mockup { text-align: center; }
-.mockup canvas { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto 8px; border-radius: var(--raio); }
-@media (min-width: 901px) { .mockup canvas { max-height: calc(100dvh - 360px); width: auto; } }
+.mockup img { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto 8px; border-radius: var(--raio); }
+@media (min-width: 901px) { .mockup img { max-height: calc(100dvh - 360px); width: auto; } }
 .mockup p { font-size: 14px; color: var(--ink-2); margin-bottom: 10px; }
 #mockup:not([hidden]) ~ .nota, #mockup:not([hidden]) ~ #btn-outra { display: none; }
 

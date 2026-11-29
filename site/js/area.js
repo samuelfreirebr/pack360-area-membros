@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 48; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 49; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -343,7 +343,7 @@ const TELAS = {
             <ol class="etapas-ia" id="etapas-ia">${ETAPAS.map(t => `<li>${t}</li>`).join("")}</ol><div class="pontos"><i></i><i></i><i></i></div></div>
           <div class="erro" id="erro-gen" role="alert" hidden></div>
           <div id="resultado" hidden>
-            <div class="mockup" id="mockup" hidden><canvas id="c-mockup" aria-label="Tu foto grabada en el vaso"></canvas><p><b>Así queda tu foto grabada en el vaso.</b></p></div>
+            <div class="mockup" id="mockup" hidden><img id="img-mockup" alt="Tu foto grabada en el vaso"><p><b>Así queda tu foto grabada en el vaso.</b></p></div>
             <div class="resultado">
               <figure><canvas id="c-normal" class="blanco"></canvas><figcaption><b>Madera, cuero o acero</b><br><span>el láser oscurece</span></figcaption></figure>
               <figure><canvas id="c-negativo" class="oscuro"></canvas><figcaption><b>Termo pintado, vidrio o pizarra</b><br><span>el láser aclara</span></figcaption></figure>
@@ -513,9 +513,9 @@ async function gerar() {
     clearInterval(timerEtapas);
     if (st === 200) {
       etapa(3); await new Promise(r => setTimeout(r, 60));
-      const r = await processar(j.imagem);
+      // prova grátis: a IA já devolve a foto gravada no vaso; quem comprou recebe a arte para o laser
+      const r = j.mockup ? { mockup: j.imagem, miniatura: j.imagem } : await processar(j.imagem);
       EU.usadas = j.usadas ?? EU.usadas + 1;
-      r.mockup = !EU.gerador;   // teste grátis: só mostra como fica no vaso; o arquivo é do Generador pago
       atualizarPilula();
       etapa(4); await new Promise(r => setTimeout(r, 450));
       historico.unshift(r); if (historico.length > 12) historico.pop();
@@ -550,7 +550,7 @@ function vista(sel, mask, w, h, [r, g, b]) {
 }
 function mostrarResultado() {
   $(".resultado").hidden = res.mockup; $("#mockup").hidden = !res.mockup;
-  if (res.mockup) desenharMockup();
+  if (res.mockup) $("#img-mockup").src = res.mockup;
   else { vista("#c-normal", res.mask.normal, res.w, res.h, [0, 0, 0]); vista("#c-negativo", res.mask.negativo, res.w, res.h, [205, 208, 212]); }
   desenharDescargas();
   estado("resultado"); $("#btn-outra").disabled = !foto; $("#res-info").textContent = res.mockup ? "" : `${res.w} × ${res.h} px`;
@@ -562,26 +562,6 @@ function desenharHistorico() {
   box.hidden = historico.length < 2;
   $("#historial").innerHTML = historico.map((x, k) => `<button data-k="${k}" aria-pressed="${x === res}" aria-label="Diseño ${k + 1}"><img src="${x.miniatura}" alt=""></button>`).join("");
   $$("#historial button").forEach(b => b.onclick = () => { res = historico[+b.dataset.k]; mostrarResultado(); desenharHistorico(); });
-}
-let fotoCopo;
-async function desenharMockup() {
-  const c = $("#c-mockup"), x = c.getContext("2d");
-  fotoCopo ||= await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = `img/mockup-copo.webp?v=${VER}`; });
-  c.width = fotoCopo.naturalWidth; c.height = fotoCopo.naturalHeight; x.drawImage(fotoCopo, 0, 0);
-  // traço do laser = aço aparecendo (máscara do termo pintado)
-  const arte = document.createElement("canvas"); arte.width = res.w; arte.height = res.h;
-  const d = new ImageData(res.w, res.h), m = res.mask.negativo;
-  for (let i = 0; i < m.length; i++) if (m[i]) { const p = i * 4; d.data[p] = 214; d.data[p + 1] = 218; d.data[p + 2] = 224; d.data[p + 3] = 255; }
-  arte.getContext("2d").putImageData(d, 0, 0);
-  // área gravável medida na foto do copo (896×1200): centro x 446, de y 340 a 910
-  const L = 320, A = 580, e = Math.min(L / res.w, A / res.h), w = res.w * e, h = res.h * e, cx = 446, y0 = 340 + (A - h) / 2, T = 1.05;
-  const px = u => cx + Math.sin(u * T) / Math.sin(T) * w / 2;   // curva do cilindro: laterais comprimidas
-  for (let s = 0; s < w; s++) {
-    const u = s / w * 2 - 1, x1 = px(u), x2 = px((s + 1) / w * 2 - 1);
-    x.globalAlpha = .25 + .75 * Math.cos(u * T);   // mais escuro nas bordas
-    x.drawImage(arte, s / e, 0, 1 / e, res.h, x1, y0, Math.max(x2 - x1, .6), h);
-  }
-  x.globalAlpha = 1;
 }
 function desenharDescargas() {
   const b = (q, txt, tipo) => `<button class="btn btn-${tipo}" data-baixar="${q}"><span>${txt}</span><span class="btn__ico">${ico("baixar")}</span></button>`;

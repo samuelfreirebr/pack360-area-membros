@@ -121,11 +121,14 @@ function sessao(req) {
 }
 
 // ---------- IA ----------
-async function gerarArte(fotoDataUrl, formato) {
+// prova grátis: a IA já devolve a foto gravada no vaso (igual aos exemplos), sem o arquivo do laser
+// (sem imagem de exemplo junto: com ela a IA copiava as pessoas do exemplo)
+export const PROMPT_MOCKUP = 'Product photo of a stainless steel tumbler, front view, polished mirror steel top and bottom bands, matte black body, dark navy background with soft blue rim light and a subtle reflection below. On the black body, laser engrave the EXACT people or animals from the attached photo as a highly detailed silver-white scratchboard engraving with fine hatching and cross-hatching, a softly hatched background circle behind them, filling most of the black body and fading softly at the edges. Keep their faces, expressions, hair, clothes and pose exactly like the photo so they are clearly recognizable. No text, no logo, no watermark.';
+async function gerarArte(fotoDataUrl, formato, mockup = false) {
   const r = await fetch('https://openrouter.ai/api/v1/images', {
     method: 'POST',
     headers: { Authorization: `Bearer ${ENV.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: MODELO, prompt: PROMPT, aspect_ratio: formato,
+    body: JSON.stringify({ model: MODELO, prompt: mockup ? PROMPT_MOCKUP : PROMPT, aspect_ratio: mockup ? '3:4' : formato,
       input_references: [{ type: 'image_url', image_url: { url: fotoDataUrl } }] }),
     signal: AbortSignal.timeout(150_000),
   });
@@ -185,10 +188,10 @@ async function rotas(req, res) {
     if (db.dia.data !== hoje()) db.dia = { data: hoje(), total: 0 };
     if (g.hoje >= LIMITE_DIA_CLIENTE || db.dia.total >= TETO_DIA_GERAL) return json(res, 429, { erro: 'limite' });
     try {
-      const r = await gerarArte(foto, formato === '4:3' ? '4:3' : '3:4');
+      const r = await gerarArte(foto, formato === '4:3' ? '4:3' : '3:4', !a.gerador);
       g.hoje++; g.total++; db.dia.total++; salvar();
       console.log('gerado', a.email, r.custo);
-      return json(res, 200, { imagem: r.imagem, usadas: g.total });
+      return json(res, 200, { imagem: r.imagem, usadas: g.total, mockup: !a.gerador });
     } catch (e) { console.error(e.message); return json(res, 502, { erro: 'ia' }); }
   }
 
