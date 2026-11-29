@@ -13,6 +13,7 @@ import http from 'node:http';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 
 const ENV = process.env;
 const PORTA = +ENV.PORTA || 3000;
@@ -199,9 +200,12 @@ async function rotas(req, res) {
   const alvo = path.join(PASTA_SITE, path.normalize(p === '/' ? '/index.html' : decodeURIComponent(p)));
   if (!alvo.startsWith(PASTA_SITE)) return json(res, 400, { erro: 'caminho' });
   try {
-    const dados = await fs.readFile(alvo);
-    res.writeHead(200, { 'Content-Type': TIPOS[path.extname(alvo)] || 'application/octet-stream',
-      'Cache-Control': 'no-cache' }); // sempre confere se mudou (imagens trocam com o mesmo nome)
+    let dados = await fs.readFile(alvo);
+    const ext = path.extname(alvo), cab = { 'Content-Type': TIPOS[ext] || 'application/octet-stream', Vary: 'Accept-Encoding',
+      // arquivo com ?v= no endereço nunca muda: o navegador guarda por 1 ano. Sem versão (a página), confere sempre.
+      'Cache-Control': url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : 'no-cache' };
+    if (/\.(html|css|js|svg)$/.test(ext) && /gzip/.test(req.headers['accept-encoding'] || '')) { dados = gzipSync(dados); cab['Content-Encoding'] = 'gzip'; }
+    res.writeHead(200, cab);
     return res.end(dados);
   } catch { return json(res, 404, { erro: 'no-existe' }); }
 }

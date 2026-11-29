@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 28; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 30; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -69,7 +69,11 @@ function montarCasca() {
   const of = $("#menu-oferta");
   if (!EU.gerador) {
     of.hidden = false;
-    of.innerHTML = `<img src="img/ejemplo2-vaso.webp?v=${VER}" alt=""><b>Tu foto en un vaso grabado</b><p>Con un solo botón, listo para tu láser.</p>${btn("Ver Generador", "#generador", "claro", "seta")}`;
+    of.innerHTML = `<div class="mo__visual"><img src="img/banner-generador-m.webp?v=${VER}" alt="Foto convertida en grabado en un vaso"><span class="mo__selo">${ico("coroa")}Premium · IA</span></div>
+      <div class="mo__corpo"><b>Tu foto en un vaso grabado</b>
+        <ul class="mo__lista"><li>${ico("raio")}Listo para tu láser en 15 s</li><li>${ico("arquivo")}PNG y SVG para LightBurn</li></ul>
+        <div class="mo__preco"><s>${C.generador.precoDe}</s><b>${C.generador.preco}</b><small>pago único</small></div>
+        ${podeGerar() ? `<a class="mo__btn mo__btn--ouro" href="#generador">Probar gratis${ico("dir")}</a>` : `<button class="mo__btn" data-desbloquear="gerador">¡Sí, quiero agregarlo!${ico("coroa")}</button>`}</div>`;
   } else of.hidden = true;
   const aba = (r, centro) => {
     const [nome, i] = ROTAS[r]; const curto = { generador: "Generador", extras: "Extras" }[r] || nome;
@@ -128,7 +132,7 @@ const comparar = (a, b, la = "Foto", lb = "Grabado", ar = "2/3", mw = 300) => `<
   <img src="img/${b}.webp?v=${VER}" alt="${lb}" loading="lazy"><img class="foto-topo" src="img/${a}.webp?v=${VER}" alt="${la}" loading="lazy">
   <span class="linha"></span><em class="l1">${la}</em><em class="l2">${lb}</em>
   <input type="range" min="0" max="100" value="50" aria-label="Desliza para comparar la foto con el grabado"></div>`;
-const anel = t => `<div class="anel" style="--t:${t}px"><svg viewBox="0 0 100 100"><circle class="trilho" cx="50" cy="50" r="46"/><circle class="arco" cx="50" cy="50" r="46"/></svg><img src="img/emblema.png" alt=""></div>`;
+const anel = t => `<div class="anel" style="--t:${t}px"><svg viewBox="0 0 100 100"><circle class="trilho" cx="50" cy="50" r="46"/><circle class="arco" cx="50" cy="50" r="46"/></svg><img src="img/emblema.webp" alt=""></div>`;
 const cartaoTema = ([n, id, img]) => `<a class="cartao cartao--tema" href="${DRIVE(id)}" ${EXT}><div class="cartao__foto"><img src="img/${img}.webp?v=${VER}" alt="" loading="lazy"></div>
   <div class="cartao__corpo"><h3>${esc(n)}</h3><span class="abrir-tema">Abrir carpeta ${ico("abrir")}</span></div></a>`;
 // Generador e Calculadora no meio dos temas, com selo (quem não tem cai na janela Desbloquear)
@@ -245,7 +249,7 @@ const selos = (lista, cor = "#5fd3ff") => `<div class="slide__selos" style="--ac
 /* ---------- vitrine (banners que vendem o que falta) ---------- */
 function slides() {
   const s = [];
-  s.push(`<article class="slide slide--capa"><div class="slide__img"><img src="img/capa-copos.webp?v=${VER}" alt="Vasos grabados con diseños del pack"></div>
+  s.push(`<article class="slide slide--capa"><div class="slide__img"><img src="img/capa-copos.webp?v=${VER}" alt="Vasos grabados con diseños del pack" fetchpriority="high" decoding="async"></div>
     <div class="slide__txt"><span class="slide__marca">${ico("copo")}Pack 360 Láser Pro</span><h2>Más de 600 diseños listos para <em>grabar hoy</em></h2>
     <p>Elige un tema, descarga y graba. Todo en SVG y PNG para LightBurn, xTool y CorelDRAW.</p>
     <div class="slide__acoes">${btn("Explorar diseños", "#disenos", "claro")}</div></div></article>`);
