@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 24; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 26; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -147,12 +147,12 @@ const galeria = (mw = 260) => `<div class="galeria" data-mw="${mw}">${comparar(E
   <div class="exemplos" style="margin-top:12px">${EXEMPLOS.map(([n, f], k) => `<button type="button" data-ex="${k}" aria-pressed="${k === 0}"><img src="img/${f}.webp?v=${VER}" alt="">${n}</button>`).join("")}</div></div>`;
 function cartaoExtra(x) {
   if (temExtra(x)) return `<div class="cartao extra extra--tem"><div class="cartao__foto"><img src="img/${x.arte || x.banner + "-m"}.webp?v=${VER}" alt="" loading="lazy"><span class="etq etq--ok selo-foto">${ico("ok")}Es tuyo</span></div>
-    <div class="cartao__corpo"><h3>${esc(x.titulo)}</h3><p class="chamada">${esc(x.chamada)}</p><p class="texto">${esc(x.texto)}</p>
+    <div class="cartao__corpo"><h3>${esc(x.titulo)}</h3><p class="texto">${esc(x.texto)}</p>
     ${x.link ? btn("Abrir", x.link, "escuro", "abrir", EXT) : '<p class="preco-bloco"><span>Llega a tu correo cada mes</span></p>'}</div></div>`;
   return `<div class="cartao extra extra--falta" data-desbloquear="${x.chave}" role="button" tabindex="0"><div class="cartao__foto"><img src="img/${x.arte || x.banner + "-m"}.webp?v=${VER}" alt="" loading="lazy"><span class="coroa-selo">${ico("coroa")}No lo tienes</span></div>
-    <div class="cartao__corpo"><h3>${esc(x.titulo)}</h3><p class="chamada">${esc(x.chamada)}</p><p class="texto">${esc(x.texto)}</p>
+    <div class="cartao__corpo"><h3>${esc(x.titulo)}</h3><p class="texto">${esc(x.texto)}</p>
     <div class="preco-bloco">${precoDePor(x.precoDe, x.preco)}</div>
-    ${btnComprar(x, "Comprar")}</div></div>`;
+    ${btnComprar(x, "¡Sí, quiero agregarlo!")}</div></div>`;
 }
 
 const precoDePor = (de, por, claro) => `<span class="preco${claro ? " preco--claro" : ""}">${de ? `<s class="preco__de">${de}</s>` : ""}<span class="preco__por">por solo <b>${por}</b></span></span>`;
@@ -252,10 +252,10 @@ function slides() {
   if (!EU.gerador) s.push(`<article class="slide slide--falta"><div class="slide__img"><picture><source media="(max-width: 900px)" srcset="img/banner-generador-m.webp?v=${VER}"><img src="img/banner-generador.webp?v=${VER}" alt="Foto de mamá y bebé convertida en grabado en un termo"></picture>${selos(C.generador.selos, C.generador.cor)}</div>
     <div class="slide__txt"><span class="slide__marca slide__marca--falta">${ico("cadeado")}Aún no lo tienes · Generador 360</span><h2>Convierte cualquier foto en un <em>diseño para grabar</em></h2>
     <p>Personas, parejas, familias y mascotas. Sube la foto, toca "Generar" y descarga el archivo listo para tu láser.</p>
-    ${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="slide__acoes">${podeGerar() ? btn(EU.usadas ? "Seguir probando gratis" : "Probar gratis", "#generador", "claro", "gerador") : ""}${btnComprar(C.generador, "Comprar ahora")}</div></div></article>`);
+    ${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="slide__acoes">${podeGerar() ? btn(EU.usadas ? "Seguir probando gratis" : "Probar gratis", "#generador", "claro", "gerador") : ""}${btnComprar(C.generador, "¡Sí, quiero agregarlo!")}</div></div></article>`);
   for (const x of extrasFalta()) s.push(`<article class="slide slide--falta"><div class="slide__img"><picture><source media="(max-width: 900px)" srcset="img/${x.banner}-m.webp?v=${VER}"><img src="img/${x.banner}.webp?v=${VER}" alt="" loading="lazy"></picture>${selos(x.selos || [], x.cor)}</div>
-    <div class="slide__txt"><span class="slide__marca slide__marca--falta">${ico("cadeado")}Aún no lo tienes</span><h2 class="h2-bump">${esc(x.titulo)}</h2><p class="slide__sim">${esc(x.chamada)}</p><p>${esc(x.texto)}</p>
-    ${precoDePor(x.precoDe, x.preco, 1)}<div class="slide__acoes">${btnComprar(x, "Comprar ahora")}</div></div></article>`);
+    <div class="slide__txt"><span class="slide__marca slide__marca--falta">${ico("cadeado")}Aún no lo tienes</span><h2 class="h2-bump">${esc(x.titulo)}</h2><p>${esc(x.texto)}</p>
+    ${precoDePor(x.precoDe, x.preco, 1)}<div class="slide__acoes">${btnComprar(x, "¡Sí, quiero agregarlo!")}</div></div></article>`);
   return s;
 }
 function vitrine() {
@@ -379,7 +379,7 @@ const TELAS = {
         <h2>Tu cliente te manda la foto. <em>En segundos</em> tienes el diseño.</h2>
         <p>Personas, parejas, familias y mascotas. Subes la foto, tocas "Generar" y descargas el archivo listo para tu láser.</p>
         <ul class="marcadores">${["Diseño estilo grabado en blanco y negro, sin grises", "Archivo para termo pintado y para madera o acero", "PNG con fondo transparente y SVG vectorizado", "Genera todos los que quieras, desde el celular o la PC", "Úsalo para regalar o para vender a tus clientes"].map(t => `<li>${t}</li>`).join("")}</ul>
-        ${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="slide__preco">${btnComprar(C.generador, "Comprar ahora")}<span>Pago único · 7 días de garantía</span></div></div>
+        ${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="slide__preco">${btnComprar(C.generador, "¡Sí, quiero agregarlo!")}<span>Pago único · 7 días de garantía</span></div></div>
         <div>${galeria(290)}<p style="text-align:center;font-size:12.5px;color:#9fb1cc;margin-top:8px">Elige un ejemplo y desliza para comparar</p></div></section>
       <section><div class="caixa__topo"><h2>Así funciona</h2></div><div class="passos">
         <div class="passo"><div class="passo__n">01</div><h3>Sube la foto</h3><p>Desde tu celular o tu computadora.</p></div>
