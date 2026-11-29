@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 37; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 38; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -505,7 +505,6 @@ document.addEventListener("input", e => {
   const c = e.target.closest(".comparar"); if (!c) return;
   c.classList.remove("dica-mov"); c.style.setProperty("--p", e.target.value + "%");
 });
-ligarBusca();
 // barra de baixo escondida quando a página está no topo
 const topo = () => document.body.classList.toggle("no-topo", scrollY < 40);
 addEventListener("scroll", topo, { passive: true }); topo();
