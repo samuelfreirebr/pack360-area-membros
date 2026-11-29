@@ -57,7 +57,7 @@ const CONTEUDO = {
     { chave: "calculadora", titulo: "Calculadora de Precios para Vasos Láser", chamada: "¡SÍ! Quiero saber exactamente cuánto cobrar por cada vaso",
       texto: "Descubre en 1 minuto cuánto cobrar por cada vaso o termo grabado y cuánto vas a ganar al mes. Funciona en el celular y con la moneda de tu país.",
       preco: "US$ 3,90", precoDe: "US$ 9,90", selos: [["relogio", "Precio en 1 minuto"], ["moeda", "Con tu moneda"]], cor: "#4ade80", banner: "banner-calculadora", arte: "extra-calculadora", img: "bump-calculadora", link: "https://calculadora-precios-laser.vercel.app", checkout: "" },
-    { chave: "foto a grabado|mascota", titulo: "De foto a grabado: la mascota de tu cliente en su vaso", chamada: "¡SÍ! Quiero grabar la mascota de mis clientes en sus vasos",
+    { chave: "foto a grabado|mascota|^foto \\(", titulo: "De foto a grabado: la mascota de tu cliente en su vaso", chamada: "¡SÍ! Quiero grabar la mascota de mis clientes en sus vasos",
       texto: "Tu cliente te manda la foto de su perro o su gato y tú la conviertes en un grabado que lo va a emocionar. Paso a paso, aunque no sepas diseñar.",
       preco: "US$ 3,90", precoDe: "US$ 9,90", selos: [["pata", "Perros y gatos"], ["passos", "Paso a paso"]], cor: "#fb923c", banner: "banner-mascota", arte: "extra-mascota", img: "bump-foto-a-grabado", link: "https://de-foto-a-grabado.vercel.app", checkout: "" },
     { chave: "fechas", titulo: "Pack Fechas Especiales", chamada: "¡SÍ! Quiero diseños listos para cada fecha que vende",
