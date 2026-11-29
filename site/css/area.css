@@ -312,7 +312,8 @@ a.cartao--tema:hover { border-color: var(--brand); }
 .extra .chamada { font-size: 13px; color: var(--ink); font-weight: 600; }
 .extra .texto { font-size: 13px; color: var(--muted); }
 .extra .cartao__foto { aspect-ratio: 4/3; }
-.extra .cartao__foto img { object-fit: cover; }
+.extra .cartao__foto img { object-fit: contain; }
+.extra .coroa-selo, .extra .selo-foto { top: auto; bottom: 8px; }
 .extra .selo-foto { position: absolute; left: 8px; top: 8px; }
 .extra--tem { border-color: #bbf7d0; }
 .extra--falta { background: var(--bg); border: 1px dashed var(--line-2); }
