@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 40; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 44; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -157,59 +157,16 @@ const podeGerar = () => EU.gerador || EU.usadas < EU.pruebas;
 const valor = s => +String(s).replace(/[^\d,]/g, "").replace(",", ".") || 0;
 const usd = n => "US$ " + n.toFixed(2).replace(".", ",");
 
-/* ---------- janela Desbloquear ---------- */
-function itensVenda(foco) {
-  const x = extrasFalta().find(e => e.chave === foco);
-  if (x) return [{ id: x.chave, titulo: x.titulo, sub: x.texto.split(". ")[0] + ".", preco: x.preco, precoDe: x.precoDe, checkout: x.checkout, img: x.arte, ben: x.beneficios }];
-  if (EU.gerador) return [];
-  return [{ id: "gerador", titulo: "Generador 360", sub: "Convierte cualquier foto en arte lista para grabar", preco: C.generador.preco, precoDe: C.generador.precoDe, checkout: C.generador.checkout,
-    img: "comparar", ben: [["gerador", "Diseños ilimitados con IA"], ["arquivo", "PNG y SVG listos para tu láser"], ["celular", "Desde el celular o la PC"]] }];
-}
-function abrirDesbloquear(foco) {
-  const it = itensVenda(foco); if (!it.length) return;
-  const sel = (it.find(i => i.rec) || it[0]).id;
-  const d = $("#desb");
-  d.innerHTML = `<form method="dialog" class="desb__corpo"><button class="desb__fechar" value="x" aria-label="Cerrar">${ico("x")}</button>
-    <div class="desb__esq"><h2>Desbloquea ${esc(it[0].titulo.split(":")[0])}</h2>
-      <div class="desb__opcoes">${it.map(i => `<label class="desb__op${i.rec ? " rec" : ""}"><input type="radio" name="op" value="${i.id}" ${i.id === sel ? "checked" : ""}>
-        <span class="desb__op-txt"><b>${esc(i.titulo)}${i.rec ? ' <span class="selo-rec">Recomendado</span>' : ""}</b><small>${esc(i.sub)}</small></span>
-        <span class="desb__op-preco">${i.precoDe ? `<s>${i.precoDe}</s>` : ""}<b>${i.preco}</b></span></label>`).join("")}</div>
-      <ul class="desb__lista" id="desb-ben"></ul>
-      <button type="button" class="btn btn-verde btn-bloco" id="desb-ir"><span>Desbloquear ahora</span><span class="btn__ico">${ico("coroa")}</span></button>
-      <p class="desb__garantia">${ico("escudo")}${C.garantia}</p></div>
-    <div class="desb__dir" id="desb-img"></div></form>`;
-  const mostrar = id => {
-    const op = it.find(i => i.id === id);
-    $("#desb-img").innerHTML = op.img === "comparar" ? comparar("ejemplo2-foto", "ejemplo2-vaso", "Foto", "Grabado", "2/3", 230)
-      : `<img class="desb__arte" src="img/${op.img}.webp?v=${VER}" alt="">`;
-    $("#desb-ben").innerHTML = (op.ben || []).map(([i, t]) => `<li><span>${ico(i)}</span>${esc(t)}</li>`).join("");
-  };
-  mostrar(sel);
-  d.querySelectorAll("input[name=op]").forEach(r => r.addEventListener("change", () => mostrar(r.value)));
-  $("#desb-ir").onclick = () => {
-    const op = it.find(i => i.id === d.querySelector("input:checked").value);
-    if (op.checkout) window.open(op.checkout, "_blank", "noopener");
-    else aviso(`El enlace de compra de "${op.titulo}" estará disponible muy pronto.`);
-  };
-  d.showModal();
+// botão de compra: vai direto para o checkout da Cakto (sem janela no meio)
+function irCheckout(foco) {
+  const x = C.extras.find(e => e.chave === foco), alvo = x || C.generador;
+  if (alvo.checkout) location.href = alvo.checkout;
+  else aviso(`El enlace de compra de "${x ? x.titulo : "Generador 360"}" estará disponible muy pronto.`);
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-desbloquear]"); if (!b || !EU) return;
-  e.preventDefault(); abrirDesbloquear(b.dataset.desbloquear);
+  e.preventDefault(); irCheckout(b.dataset.desbloquear);
 });
-$("#desb").addEventListener("click", e => { if (e.target === $("#desb")) $("#desb").close(); });
-
-/* ---------- janela que abre sozinha (estilo Canva): 20 s na área, 1 vez por dia ---------- */
-function agendarPopup() {
-  if (!itensVenda("").length) return;
-  const chave = "p360-popup-" + EU.email, hoje = new Date().toISOString().slice(0, 10);
-  try { if (localStorage.getItem(chave) === hoje) return; } catch { return; }
-  setTimeout(() => {
-    if (gerando || $("#desb").open || $("#busca").open || document.hidden) return;
-    try { localStorage.setItem(chave, hoje); } catch {}
-    abrirDesbloquear("gerador");
-  }, 20000);
-}
 
 /* ---------- pílula do topo: muda conforme o que o cliente tem ---------- */
 function atualizarPilula() {
@@ -342,13 +299,14 @@ const TELAS = {
   },
 
   generador() {
-    if (!podeGerar()) return cab("Generador 360", "Ya usaste tus diseños gratis. Desbloquea el Generador y crea todos los que quieras.")
-    + `<section class="oferta-escura"><div><span class="slide__marca">${ico("gerador")}Exclusivo para clientes del pack</span>
-        <h2>Tu cliente te manda la foto. <em>En segundos</em> tienes el diseño.</h2>
-        <p>Personas, parejas, familias y mascotas. Subes la foto, tocas "Generar" y descargas el archivo listo para tu láser.</p>
-        <ul class="marcadores">${["Diseño estilo grabado en blanco y negro, sin grises", "Archivo para termo pintado y para madera o acero", "PNG con fondo transparente y SVG vectorizado", "Genera todos los que quieras, desde el celular o la PC", "Úsalo para regalar o para vender a tus clientes"].map(t => `<li>${t}</li>`).join("")}</ul>
-        ${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="slide__preco">${btnComprar(C.generador, "¡Sí, quiero agregarlo!")}<span>Pago único · 7 días de garantía</span></div></div>
-        <div>${galeria(290)}<p style="text-align:center;font-size:12.5px;color:#9fb1cc;margin-top:8px">Elige un ejemplo y desliza para comparar</p></div></section>
+    if (!podeGerar()) return `<section class="oferta-escura oferta-gera"><div class="oferta-gera__txt">
+        <span class="gera-hero__marca">${ico("coroa")}Generador 360 · IA</span>
+        <h2>Tu cliente manda la foto. <em>En segundos</em> tienes el diseño.</h2>
+        <p>Ya usaste tu prueba gratis. Desbloquéalo y crea todos los diseños que quieras.</p>
+        <ul class="beneficios">${[["gerador", "Ilimitado", "Todos los diseños que quieras"], ["arquivo", "PNG y SVG", "Listos para LightBurn"], ["raio", "En 15 segundos", "Desde el celular o la PC"], ["moeda", "Vende más", "Cobra más por cada vaso"]]
+          .map(([i, t, s]) => `<li><span class="beneficios__ico">${ico(i)}</span><span><b>${t}</b><small>${s}</small></span></li>`).join("")}</ul>
+        <div class="oferta-gera__compra">${precoDePor(C.generador.precoDe, C.generador.preco, 1)}${btnComprar(C.generador, "¡Sí, quiero agregarlo!")}<small>${ico("escudo")}Pago único · 7 días de garantía</small></div></div>
+        <div class="oferta-gera__vis">${galeria(260)}</div></section>
       <section><div class="caixa__topo"><h2>Así funciona</h2></div><div class="passos">
         <div class="passo"><div class="passo__n">01</div><h3>Sube la foto</h3><p>Desde tu celular o tu computadora.</p></div>
         <div class="passo"><div class="passo__n">02</div><h3>Toca "Generar"</h3><p>La IA dibuja la foto en estilo grabado, con alto contraste.</p></div>
@@ -358,9 +316,11 @@ const TELAS = {
         <div class="caixa" style="display:flex;flex-direction:column;justify-content:center;gap:12px"><h3 style="font-size:1.2rem">¿Listo para cobrar más por cada vaso?</h3><p style="color:var(--muted);font-size:14px">Un vaso con la foto del cliente vale mucho más que un diseño genérico.</p>${btn("Desbloquear por " + C.generador.preco, C.generador.checkout, "verde", "cadeado")}</div></div></section>
       ${rodape()}`;
 
-    return cab("Generador 360", EU.gerador ? "Sube una foto y recibe el diseño listo para grabar. Genera todos los que quieras." : "Pruébalo gratis: sube una foto y recibe el diseño listo para grabar.")
-    + (EU.gerador ? "" : `<div class="prueba-faixa">${ico("coroa")}<span>Prueba gratis: te quedan <b>${EU.pruebas - EU.usadas} de ${EU.pruebas}</b> diseños. El primero sale sin marca de agua.</span><button class="btn btn-verde" data-desbloquear="gerador"><span>Desbloquear sin límite</span><span class="btn__ico">${ico("coroa")}</span></button></div>`)
-    + `<div class="etapas" id="etapas"><div data-s="1"><i>1</i>Tu foto</div><hr><div data-s="2"><i>2</i>Genera</div><hr><div data-s="3"><i>3</i>Descarga</div></div>
+    return `<section class="gera-hero"><img class="gera-hero__img" src="img/carga-copo.webp?v=${VER}" alt="">
+      <div class="gera-hero__txt"><span class="gera-hero__marca">${ico("coroa")}Generador 360 · IA</span><h1>Tu foto, grabada en un vaso</h1>
+        <p>${EU.gerador ? "Sube una foto y recibe el diseño listo para tu láser. Crea todos los que quieras." : "Sube una foto y mira gratis cómo queda grabada en el vaso."}</p></div>
+      ${EU.gerador ? "" : `<div class="gera-hero__oferta">${precoDePor(C.generador.precoDe, C.generador.preco, 1)}${btnComprar(C.generador, "Desbloquear sin límite")}<small>Pago único · diseños ilimitados</small></div>`}</section>
+    <div class="etapas" id="etapas"><div data-s="1"><i>1</i>Tu foto</div><hr><div data-s="2"><i>2</i>Genera</div><hr><div data-s="3"><i>3</i>${EU.gerador ? "Descarga" : "Míralo en el vaso"}</div></div>
       <div class="ferramenta" style="margin-top:14px">
         <section class="caixa"><div class="caixa__topo"><h2>Tu foto</h2></div>
           <label class="subir" id="subir" tabindex="0"><input type="file" accept="image/*" id="arquivo" hidden>${ico("subir")}
@@ -371,13 +331,14 @@ const TELAS = {
             <div class="sim">${ico("ok")}Buena luz y la cara bien visible</div><div class="sim">${ico("ok")}La foto original del celular</div>
             <div class="nao">${ico("x")}Fotos borrosas, oscuras o muy lejos</div><div class="nao">${ico("x")}Capturas de pantalla o con filtros</div></div></section>
         <section class="caixa painel-res"><div class="caixa__topo"><h2>Tu diseño</h2><small id="res-info"></small></div>
-          <div class="estado-vazio" id="vazio">${galeria(250)}
+          <div class="estado-vazio" id="vazio"><div class="so-pc dupla">${[0, 2].map(k => comparar(EXEMPLOS[k][1], EXEMPLOS[k][2], "Foto", "Grabado", EXEMPLOS[k][3], 300)).join("")}</div><div class="so-cel">${galeria(250)}</div>
             <p><b>Así quedará tu foto.</b><br>Elige un ejemplo y desliza la imagen para comparar. Tu diseño aparece aquí en unos 15 segundos.</p></div>
           <div class="carregando" id="carregando" hidden>${anel(150)}
             <h3>Tu diseño se está creando,<br>espera unos segundos</h3><p class="sub-ia" id="etapa-txt"></p>
             <ol class="etapas-ia" id="etapas-ia">${ETAPAS.map(t => `<li>${t}</li>`).join("")}</ol><div class="pontos"><i></i><i></i><i></i></div></div>
           <div class="erro" id="erro-gen" role="alert" hidden></div>
           <div id="resultado" hidden>
+            <div class="mockup" id="mockup" hidden><canvas id="c-mockup" aria-label="Tu foto grabada en el vaso"></canvas><p><b>Así queda tu foto grabada en el vaso.</b></p></div>
             <div class="resultado">
               <figure><canvas id="c-normal" class="blanco"></canvas><figcaption><b>Madera, cuero o acero</b><br><span>el láser oscurece</span></figcaption></figure>
               <figure><canvas id="c-negativo" class="oscuro"></canvas><figcaption><b>Termo pintado, vidrio o pizarra</b><br><span>el láser aclara</span></figcaption></figure>
@@ -425,7 +386,7 @@ async function api(url, corpo) {
 function carga(mostrar, txt) { if (txt) $("#carga-txt").textContent = txt; $("#carga").classList.toggle("some", !mostrar); }
 function abrirApp(eu) {
   EU = { ...eu, produtos: eu.produtos || [] };
-  montarCasca(); atualizarPilula(); agendarPopup();
+  montarCasca(); atualizarPilula();
   $("#login").hidden = true; $("#app").hidden = false;
   irPara(); setTimeout(() => carga(false), 300);
   setTimeout(() => (window.requestIdleCallback || setTimeout)(preCarregar), 1500);
@@ -469,8 +430,6 @@ document.addEventListener("input", e => {
   c.classList.remove("dica-mov"); c.style.setProperty("--p", e.target.value + "%");
 });
 // barra de baixo escondida quando a página está no topo
-const topo = () => document.body.classList.toggle("no-topo", scrollY < 40);
-addEventListener("scroll", topo, { passive: true }); topo();
 // baixa em segundo plano as imagens das outras telas (depois o clique abre na hora)
 function preCarregar() {
   const lista = [...C.bonos.map(b => b.img), ...C.extras.map(x => x.arte || x.banner + "-m"), ...C.temas.map(t => t[2]),
@@ -556,8 +515,7 @@ async function gerar() {
       etapa(3); await new Promise(r => setTimeout(r, 60));
       const r = await processar(j.imagem);
       EU.usadas = j.usadas ?? EU.usadas + 1;
-      r.marca = !EU.gerador && EU.usadas >= 2;   // 1º grátis limpo; 2º e 3º com marca d'água
-      if (r.marca) for (const c of [r.png.normal, r.png.negativo]) marcaDagua(c, "rgba(0,0,0,.55)");
+      r.mockup = !EU.gerador;   // teste grátis: só mostra como fica no vaso; o arquivo é do Generador pago
       atualizarPilula();
       etapa(4); await new Promise(r => setTimeout(r, 450));
       historico.unshift(r); if (historico.length > 12) historico.pop();
@@ -591,9 +549,9 @@ function vista(sel, mask, w, h, [r, g, b]) {
   c.getContext("2d").putImageData(d, 0, 0);
 }
 function mostrarResultado() {
-  vista("#c-normal", res.mask.normal, res.w, res.h, [0, 0, 0]);
-  vista("#c-negativo", res.mask.negativo, res.w, res.h, [205, 208, 212]);
-  if (res.marca) { marcaDagua($("#c-normal"), "rgba(26,143,230,.55)"); marcaDagua($("#c-negativo"), "rgba(255,255,255,.5)"); }
+  $(".resultado").hidden = res.mockup; $("#mockup").hidden = !res.mockup;
+  if (res.mockup) desenharMockup();
+  else { vista("#c-normal", res.mask.normal, res.w, res.h, [0, 0, 0]); vista("#c-negativo", res.mask.negativo, res.w, res.h, [205, 208, 212]); }
   desenharDescargas();
   estado("resultado"); $("#btn-outra").disabled = !foto; $("#res-info").textContent = `${res.w} × ${res.h} px`;
   if (!podeGerar()) { $("#btn-outra").removeAttribute("disabled"); $("#btn-outra").dataset.desbloquear = "gerador"; $("#btn-outra").querySelector("span").textContent = "Crear más diseños"; }
@@ -605,18 +563,31 @@ function desenharHistorico() {
   $("#historial").innerHTML = historico.map((x, k) => `<button data-k="${k}" aria-pressed="${x === res}" aria-label="Diseño ${k + 1}"><img src="${x.miniatura}" alt=""></button>`).join("");
   $$("#historial button").forEach(b => b.onclick = () => { res = historico[+b.dataset.k]; mostrarResultado(); desenharHistorico(); });
 }
-function marcaDagua(c, cor) {
-  const x = c.getContext("2d"), t = "PACK 360 · PRUEBA";
-  x.save(); x.fillStyle = cor; x.font = `800 ${Math.round(c.width / 14)}px Montserrat, sans-serif`;
-  x.translate(c.width / 2, c.height / 2); x.rotate(-Math.PI / 6);
-  for (let y = -c.height; y < c.height; y += c.width / 5) for (let xx = -c.width; xx < c.width; xx += c.width * 0.75) x.fillText(t, xx, y);
-  x.restore();
+let fotoCopo;
+async function desenharMockup() {
+  const c = $("#c-mockup"), x = c.getContext("2d");
+  fotoCopo ||= await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = `img/mockup-copo.webp?v=${VER}`; });
+  c.width = fotoCopo.naturalWidth; c.height = fotoCopo.naturalHeight; x.drawImage(fotoCopo, 0, 0);
+  // traço do laser = aço aparecendo (máscara do termo pintado)
+  const arte = document.createElement("canvas"); arte.width = res.w; arte.height = res.h;
+  const d = new ImageData(res.w, res.h), m = res.mask.negativo;
+  for (let i = 0; i < m.length; i++) if (m[i]) { const p = i * 4; d.data[p] = 214; d.data[p + 1] = 218; d.data[p + 2] = 224; d.data[p + 3] = 255; }
+  arte.getContext("2d").putImageData(d, 0, 0);
+  // área gravável medida na foto do copo (896×1200): centro x 446, de y 340 a 910
+  const L = 300, A = 570, e = Math.min(L / res.w, A / res.h), w = res.w * e, h = res.h * e, cx = 446, y0 = 340 + (A - h) / 2, T = 1.05;
+  const px = u => cx + Math.sin(u * T) / Math.sin(T) * w / 2;   // curva do cilindro: laterais comprimidas
+  for (let s = 0; s < w; s++) {
+    const u = s / w * 2 - 1, x1 = px(u), x2 = px((s + 1) / w * 2 - 1);
+    x.globalAlpha = .25 + .75 * Math.cos(u * T);   // mais escuro nas bordas
+    x.drawImage(arte, s / e, 0, 1 / e, res.h, x1, y0, Math.max(x2 - x1, .6), h);
+  }
+  x.globalAlpha = 1;
 }
 function desenharDescargas() {
   const b = (q, txt, tipo) => `<button class="btn btn-${tipo}" data-baixar="${q}"><span>${txt}</span><span class="btn__ico">${ico("baixar")}</span></button>`;
-  $("#descargas").innerHTML = res.marca
-    ? `<button class="btn btn-verde" data-desbloquear="gerador" style="grid-column:1/-1"><span>Descargar sin marca de agua</span><span class="btn__ico">${ico("coroa")}</span></button>
-       ${b("normal-png", "PNG con marca (madera)", "vazado")}${b("negativo-png", "PNG con marca (termo)", "vazado")}`
+  $("#descargas").innerHTML = res.mockup
+    ? `<button class="btn btn-verde" data-desbloquear="gerador" style="grid-column:1/-1"><span>Quiero el archivo para mi láser · ${C.generador.preco}</span><span class="btn__ico">${ico("coroa")}</span></button>
+       <p class="nota" style="grid-column:1/-1;margin:0;text-align:center">Generador 360: diseños ilimitados en PNG y SVG, pago único.</p>`
     : b("normal-png", "PNG madera / acero", "verde") + b("negativo-png", "PNG termo pintado", "verde") + b("normal-svg", "SVG madera / acero", "vazado") + b("negativo-svg", "SVG termo pintado", "vazado");
   $$("#descargas [data-baixar]").forEach(x => x.onclick = () => baixar(x));
 }

@@ -9,7 +9,7 @@
 #    TOKEN_ADMIN        opcional: libera /api/admin/importar e /api/admin/resumo (cabeçalho x-token)
 #    PRODUTOS_GERADOR   opcional: ids de produto/oferta da Cakto que liberam o Generador
 #                       (sem ela, libera quem comprou produto com "Generador" no nome)
-#    LIMITE_DIA_CLIENTE opcional (40) · TETO_DIA_GERAL opcional (300) · MODELO_IA opcional
+#    LIMITE_DIA_POR_CLIENTE opcional (5) · TETO_DIA_GERAL opcional (300) · MODELO_IA opcional
 #
 #  Webhook da Cakto: https://gerador360.safeprivate.app/api/webhook/cakto
 #  A imagem vem do ghcr.io (Action a cada push na main). O volume guarda os compradores.
@@ -29,7 +29,7 @@ services:
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
       - TOKEN_ADMIN=${TOKEN_ADMIN:-}
       - PRODUTOS_GERADOR=${PRODUTOS_GERADOR:-}
-      - LIMITE_DIA_CLIENTE=${LIMITE_DIA_CLIENTE:-40}
+      - LIMITE_DIA_POR_CLIENTE=${LIMITE_DIA_POR_CLIENTE:-5}
       - TETO_DIA_GERAL=${TETO_DIA_GERAL:-300}
       - MODELO_IA=${MODELO_IA:-google/gemini-3.1-flash-lite-image}
     volumes:

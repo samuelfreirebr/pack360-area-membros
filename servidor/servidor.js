@@ -23,9 +23,9 @@ const ARQ = path.join(PASTA_DADOS, 'clientes.json');
 const SEGREDO = ENV.SEGREDO_SESSAO || 'dev-local';
 const MODELO = ENV.MODELO_IA || 'google/gemini-3.1-flash-lite-image';
 // Ilimitado na oferta. Estes tetos só barram robô/abuso e gasto descontrolado.
-const LIMITE_DIA_CLIENTE = +ENV.LIMITE_DIA_CLIENTE || 40;
+const LIMITE_DIA_CLIENTE = +ENV.LIMITE_DIA_POR_CLIENTE || 5; // nome novo: a stack antiga ainda manda LIMITE_DIA_CLIENTE=40
 const TETO_DIA_GERAL = +ENV.TETO_DIA_GERAL || 300; // ~US$ 10/dia no pior caso
-const PRUEBAS = +ENV.PRUEBAS_GRATIS || 3;           // diseños de prueba para quem não comprou o Generador
+const PRUEBAS = +ENV.PRUEBAS_GRATIS || 1;           // diseños de prueba para quem não comprou o Generador
 const GERADOR = /generador/i;
 // Só produtos do Pack 360 liberam acesso (a conta da Cakto tem outros funis).
 // Produto novo do Pack: acrescentar o id aqui ou na variável PRODUTOS_PACK.
@@ -36,7 +36,8 @@ const PRODUTOS_PACK = new Set([
   'f64d9ef8-b0f1-4aea-a98d-5068a941f0a6', // Pack Fechas Especiales
   '31cb6294-a6af-49c7-b8cf-8b66122c21ec', // archivos MDF y madera
   '3abe03b1-98f2-4c9e-848d-e13c76f160ae', // Actualizaciones
-  '7a3e512e-114b-4f7a-8040-9b9bcf58f5a5', // Generador 360 (upsell)
+  '7a3e512e-114b-4f7a-8040-9b9bcf58f5a5', // Generador 360 (criado pela API, oferta 39xdhjf)
+  '48917465-eddb-4974-a820-096e0a330a62', // Generador 360 do funil (oferta 3b8gsyq)
   ...(ENV.PRODUTOS_PACK || '').split(',').map(s => s.trim()).filter(Boolean),
 ]);                       // nome do produto do upsell na Cakto
 const IDS_GERADOR = (ENV.PRODUTOS_GERADOR || '').split(',').map(s => s.trim()).filter(Boolean);

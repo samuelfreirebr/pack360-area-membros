@@ -691,7 +691,6 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 /* barra de baixo: some no topo da página, aparece ao rolar */
 @media (max-width: 900px) {
   .abas { transition: transform .28s ease, opacity .28s ease; }
-  body.no-topo .abas { transform: translateY(110%); opacity: 0; pointer-events: none; }
 }
 
 /* Generador no PC: tela inteira sem rolar */
@@ -722,4 +721,55 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
   .abas a.destaque { color: var(--ink); }
   .abas a.destaque .ico { color: #c98a00; }
   .abas a.destaque[aria-current] { color: var(--brand); }
+}
+
+/* teste grátis: a foto gravada no vaso */
+.mockup { text-align: center; }
+.mockup canvas { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto 8px; border-radius: var(--raio); }
+@media (min-width: 901px) { .mockup canvas { max-height: calc(100dvh - 360px); width: auto; } }
+.mockup p { font-size: 14px; color: var(--ink-2); margin-bottom: 10px; }
+#mockup:not([hidden]) ~ .nota, #mockup:not([hidden]) ~ #btn-outra { display: none; }
+
+/* topo do Generador: compacto, centralizado, com ilustração */
+.gera-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 18px 16px; border-radius: var(--raio); color: #fff;
+  background: radial-gradient(120% 90% at 50% 0%, #15315c 0%, #0b1730 55%, #070f1d 100%); box-shadow: 0 10px 30px -18px rgba(7,15,29,.7); }
+.gera-hero__img { width: 84px; height: auto; filter: drop-shadow(0 8px 18px rgba(95,211,255,.25)); }
+.gera-hero__marca { display: inline-flex; align-items: center; gap: 6px; font: 800 11px var(--font-titulo); letter-spacing: .08em; text-transform: uppercase; color: #f2c94c; }
+.gera-hero__marca .ico { width: 14px; height: 14px; }
+.gera-hero h1 { font-size: 1.45rem; font-weight: 900; margin-top: 4px; color: #fff; }
+.gera-hero p { color: #b9c6da; font-size: 14px; margin-top: 4px; }
+.gera-hero__oferta { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.gera-hero__oferta small { color: #8ea0bd; font-size: 12px; }
+.etapas { justify-content: center; margin-top: 12px; }
+.so-pc { display: none; }
+.dupla { gap: 16px; justify-content: center; }
+@media (min-width: 901px) {
+  .gera-hero { flex-direction: row; justify-content: center; text-align: left; gap: 22px; padding: 14px 24px; }
+  .gera-hero__img { width: 70px; }
+  .gera-hero__txt { flex: 0 1 auto; }
+  .gera-hero__oferta { padding-left: 22px; border-left: 1px solid #24375a; }
+  .so-pc { display: flex; } .so-cel { display: none; }
+  .painel-res .comparar { height: clamp(220px, calc(100dvh - 400px), 520px); }
+}
+
+/* oferta do Generador (prova grátis usada) */
+.oferta-gera { gap: 24px; padding: 24px; }
+.oferta-gera h2 { font-size: clamp(1.25rem, 2vw, 1.6rem); margin: 8px 0 6px; }
+.oferta-gera__txt > p { font-size: 14px; margin-bottom: 14px; }
+.beneficios { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
+.beneficios li { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px #1d2f4f; }
+.beneficios__ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: rgba(95,211,255,.12); color: #5fd3ff; }
+.beneficios__ico .ico { width: 18px; height: 18px; }
+.beneficios b { display: block; font-size: 13.5px; color: #fff; }
+.beneficios small { display: block; font-size: 12px; color: #9fb1cc; line-height: 1.3; }
+.oferta-gera__compra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-top: 16px; border-top: 1px solid #1d2f4f; }
+.oferta-gera__compra small { display: inline-flex; align-items: center; gap: 6px; flex-basis: 100%; font-size: 12px; color: #8ea0bd; }
+.oferta-gera__compra small .ico { width: 14px; height: 14px; }
+@media (max-width: 900px) {
+  .oferta-gera { padding: 18px 16px; }
+  .oferta-gera .comparar { --mw: 210px !important; }
+  .beneficios { gap: 8px; }
+  .beneficios li { padding: 8px; gap: 8px; }
+  .beneficios__ico { width: 30px; height: 30px; }
+  .oferta-gera__compra .btn { width: 100%; justify-content: center; }
 }

@@ -11,7 +11,7 @@ const CONTEUDO = {
   generador: {
     selos: [["refazer", "Foto → grabado en 15 s"], ["arquivo", "PNG + SVG"]], cor: "#f2c94c",
     preco: "US$ 19,90", precoDe: "US$ 39,90",  // precoDe: valor anterior (riscado). CONFIRMAR
-    checkout: "https://pay.cakto.com.br/39xdhjf",  // produto Generador 360 na Cakto (US$ 19,90)
+    checkout: "https://pay.cakto.com.br/3b8gsyq_1387472",  // Generador 360 do funil na Cakto (US$ 19,90)
   },
 
   // Combo "Todo desbloqueado" (Generador + ferramentas que faltam). checkout "" = produto ainda não criado na Cakto.
