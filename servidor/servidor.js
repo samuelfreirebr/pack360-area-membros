@@ -25,7 +25,7 @@ const MODELO = ENV.MODELO_IA || 'google/gemini-3.1-flash-lite-image';
 // Ilimitado na oferta. Estes tetos só barram robô/abuso e gasto descontrolado.
 const LIMITE_DIA_CLIENTE = +ENV.LIMITE_DIA_POR_CLIENTE || 5; // nome novo: a stack antiga ainda manda LIMITE_DIA_CLIENTE=40
 const TETO_DIA_GERAL = +ENV.TETO_DIA_GERAL || 300; // ~US$ 10/dia no pior caso
-const PRUEBAS = +ENV.PRUEBAS_GRATIS || 1;           // diseños de prueba para quem não comprou o Generador
+const PRUEBAS = 0; // sem teste grátis desde 01/12/2026: só gera quem comprou o Generador
 const GERADOR = /generador/i;
 // Só produtos do Pack 360 liberam acesso (a conta da Cakto tem outros funis).
 // Produto novo do Pack: acrescentar o id aqui ou na variável PRODUTOS_PACK.

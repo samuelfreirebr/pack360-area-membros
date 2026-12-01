@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 51; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 52; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -142,7 +142,7 @@ function cartaoExtra(x) {
 const precoDePor = (de, por, claro) => `<span class="preco${claro ? " preco--claro" : ""}">${de ? `<s class="preco__de">${de}</s>` : ""}<span class="preco__por">por solo <b>${por}</b></span></span>`;
 // Botão de compra: vai direto ao checkout; sem link ainda, avisa (não quebra).
 const btnComprar = (x, txt) => `<button class="btn btn-verde" data-desbloquear="${x.chave || "gerador"}"><span>${txt}</span><span class="btn__ico">${ico("coroa")}</span></button>`;
-const podeGerar = () => EU.gerador || EU.usadas < EU.pruebas;
+const podeGerar = () => EU.gerador; // sem teste grátis: só quem comprou
 const valor = s => +String(s).replace(/[^\d,]/g, "").replace(",", ".") || 0;
 const usd = n => "US$ " + n.toFixed(2).replace(".", ",");
 
@@ -152,11 +152,6 @@ function irCheckout(foco) {
   if (alvo.checkout) location.href = alvo.checkout;
   else aviso(`El enlace de compra de "${x ? x.titulo : "Generador 360"}" estará disponible muy pronto.`);
 }
-// "Probar gratis" do topo: leva até o envio da foto e já abre a escolha
-document.addEventListener("click", e => {
-  if (!e.target.closest("[data-ir-teste]")) return;
-  $("#subir")?.scrollIntoView({ behavior: "smooth", block: "center" }); $("#arquivo")?.click();
-});
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-desbloquear]"); if (!b || !EU) return;
   e.preventDefault(); irCheckout(b.dataset.desbloquear);
@@ -166,9 +161,8 @@ document.addEventListener("click", e => {
 function atualizarPilula() {
   const p = $("#pilula");
   p.hidden = EU.gerador; if (EU.gerador) return;
-  const teste = EU.usadas < EU.pruebas;
-  p.innerHTML = `<img src="img/mini-ejemplo2-vaso.webp?v=${VER}" alt=""><span class="pilula__bola">${ico("gerador")}</span><span class="pilula__txt"><small>${ico("coroa")}${teste ? "Gratis para ti" : "Generador 360 · IA"}</small><b>Crea diseños con tu propia foto</b></span><span class="pilula__cta">${teste ? "Probar" : "Ver"}${ico("dir")}</span>`;
-  if (teste) { p.href = "#generador"; delete p.dataset.desbloquear; } else { p.href = "#"; p.dataset.desbloquear = "gerador"; }
+  p.innerHTML = `<img src="img/mini-ejemplo2-vaso.webp?v=${VER}" alt=""><span class="pilula__bola">${ico("gerador")}</span><span class="pilula__txt"><small>${ico("coroa")}Generador 360 · IA</small><b>Crea diseños con tu propia foto</b></span><span class="pilula__cta">Desbloquear${ico("dir")}</span>`;
+  p.href = "#"; p.dataset.desbloquear = "gerador";
 }
 
 const calculadora = () => `<div class="calc-mock" aria-hidden="true"><div class="calc-mock__topo">${ico("raio")}¿Cuánto cobrar?</div>
@@ -188,7 +182,7 @@ function slides() {
   if (!EU.gerador) s.push(`<article class="slide slide--falta"><div class="slide__img" style="background-image:url(${LQIP["banner-generador"]})"><picture><source media="(max-width: 900px)" srcset="img/banner-generador-m.webp?v=${VER}"><img src="img/banner-generador.webp?v=${VER}" alt="Foto de mamá y bebé convertida en grabado en un termo"></picture>${selos(C.generador.selos, C.generador.cor)}</div>
     <div class="slide__txt"><span class="slide__marca slide__marca--falta">${ico("cadeado")}Aún no lo tienes · Generador 360</span><h2>Convierte cualquier foto en un <em>diseño para grabar</em></h2>
     <p>Personas, parejas, familias y mascotas. Sube la foto, toca "Generar" y descarga el archivo listo para tu láser.</p>
-    ${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="slide__acoes">${podeGerar() ? btn(EU.usadas ? "Seguir probando gratis" : "Probar gratis", "#generador", "claro", "gerador") : ""}${btnComprar(C.generador, "¡Sí, quiero agregarlo!")}</div></div></article>`);
+    ${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="slide__acoes">${btnComprar(C.generador, "¡Sí, quiero agregarlo!")}</div></div></article>`);
   return s;
 }
 function vitrine() {
@@ -226,10 +220,10 @@ function marcarProg(k) { const p = lerProg(); if (p[k]) return; p[k] = 1; try { 
 const ofertaGera = () => `<section class="oferta-escura oferta-gera"><div class="oferta-gera__txt">
     <span class="gera-hero__marca">${ico("coroa")}Generador 360 · IA</span>
     <h2>Tu cliente manda la foto. <em>En segundos</em> tienes el diseño.</h2>
-    <p>${podeGerar() ? "Pruébalo gratis: sube una foto y mira cómo queda grabada en el vaso." : "Ya usaste tu prueba gratis. Desbloquéalo y crea todos los diseños que quieras."}</p>
+    <p>Desbloquéalo y crea todos los diseños que quieras con las fotos de tus clientes.</p>
     <ul class="beneficios">${[["gerador", "Ilimitado", "Todos los diseños que quieras"], ["arquivo", "PNG y SVG", "Listos para LightBurn"], ["raio", "En 15 segundos", "Desde el celular o la PC"], ["moeda", "Vende más", "Cobra más por cada vaso"]]
       .map(([i, t, s]) => `<li><span class="beneficios__ico">${ico(i)}</span><span><b>${t}</b><small>${s}</small></span></li>`).join("")}</ul>
-    <div class="oferta-gera__compra">${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="gera-hero__botoes">${podeGerar() ? `<button type="button" class="btn btn-claro" data-ir-teste><span>Probar gratis</span><span class="btn__ico">${ico("subir")}</span></button>` : ""}${btnComprar(C.generador, "¡Sí, quiero agregarlo!")}</div><small>${ico("escudo")}Pago único · 7 días de garantía</small></div></div>
+    <div class="oferta-gera__compra">${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="gera-hero__botoes">${btnComprar(C.generador, "¡Sí, quiero agregarlo!")}</div><small>${ico("escudo")}Pago único · 7 días de garantía</small></div></div>
     <div class="oferta-gera__vis">${galeria(260)}</div></section>`;
 
 const TELAS = {
@@ -248,7 +242,7 @@ const TELAS = {
         <section class="caixa gera-home"><div>${galeria(260)}</div>
           <div class="gera-home__txt"><span class="slide__marca">${ico("gerador")}Generador 360</span><h2>Crea diseños con tu propia foto</h2>
           <p>Sube la foto de tu cliente y recibe el diseño listo para grabar en el vaso. Mira algunos ejemplos.</p>
-          ${EU.gerador ? btn("Crear un diseño", "#generador", "escuro", "gerador") : podeGerar() ? btn(EU.usadas ? `Te quedan ${EU.pruebas - EU.usadas} gratis` : "Probar gratis", "#generador", "escuro", "gerador") : btnComprar(C.generador, "Desbloquear por " + C.generador.preco)}</div></section>
+          ${EU.gerador ? btn("Crear un diseño", "#generador", "escuro", "gerador") : btnComprar(C.generador, "Desbloquear por " + C.generador.preco)}</div></section>
         <section class="temas-home"><div class="caixa__topo"><h2>Temas más pedidos</h2><a class="caixa__link" href="#disenos">Ver los ${C.temas.length + C.pastas.length} temas ${ico("dir")}</a></div>
           <div class="cartoes">${C.temas.slice(0, 4).map(cartaoTema).join("")}</div></section>
       </div>
@@ -512,7 +506,7 @@ async function gerar() {
       historico.unshift(r); if (historico.length > 12) historico.pop();
       res = r;
     } else erro = {
-      401: "Tu sesión terminó. Sal y vuelve a entrar con tu correo.", 403: "Ya usaste tus diseños gratis. Desbloquea el Generador 360 para crear todos los que quieras.",
+      401: "Tu sesión terminó. Sal y vuelve a entrar con tu correo.", 403: "Desbloquea el Generador 360 para crear todos los diseños que quieras.",
       413: "La foto es muy pesada. Prueba con otra.", 429: "Llegaste al máximo de diseños por hoy. Vuelve mañana para seguir creando.",
     }[st] || "No pudimos crear el diseño ahora. Intenta de nuevo en unos minutos (este intento no cuenta).";
   } catch { erro = "Se perdió la conexión. Revisa tu internet e intenta de nuevo."; }
