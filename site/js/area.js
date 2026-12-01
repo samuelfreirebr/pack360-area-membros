@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 50; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 51; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -122,15 +122,6 @@ const cab = (t, p, acoes = "") => `<div class="cab"><div><h1>${t}</h1><p>${p}</p
 const anel = t => `<div class="anel" style="--t:${t}px"><svg viewBox="0 0 100 100"><circle class="trilho" cx="50" cy="50" r="46"/><circle class="arco" cx="50" cy="50" r="46"/></svg><img src="img/emblema.webp" alt=""></div>`;
 const cartaoTema = ([n, id, img]) => `<a class="cartao cartao--tema" href="${DRIVE(id)}" ${EXT}><div class="cartao__foto"><img src="img/${img}.webp?v=${VER}" alt="" loading="lazy"></div>
   <div class="cartao__corpo"><h3>${esc(n)}</h3><span class="abrir-tema">Abrir carpeta ${ico("abrir")}</span></div></a>`;
-// Generador e Calculadora no meio dos temas, com selo (quem não tem cai na janela Desbloquear)
-function tilesPagos() {
-  const calc = C.extras.find(e => e.chave === "calculadora");
-  const tile = (nome, img, selo, pago, abre) => `<${abre.startsWith("data") ? "button" : "a"} class="cartao cartao--tema tile-pago" ${abre}>
-    <div class="cartao__foto"><img src="img/${img}.webp?v=${VER}" alt="" loading="lazy"><span class="selo-tile">${selo}</span>${pago ? `<span class="coroa-selo">${ico("coroa")}</span>` : ""}</div>
-    <div class="cartao__corpo"><h3>${nome}</h3><span class="abrir-tema">${pago ? "Desbloquear" : "Abrir"} ${ico(pago ? "coroa" : "abrir")}</span></div></${abre.startsWith("data") ? "button" : "a"}>`;
-  return tile("Generador 360 con IA", "ejemplo2-vaso", "IA", !podeGerar(), podeGerar() ? 'href="#generador"' : 'data-desbloquear="gerador"')
-    + tile("Calculadora de precios", "bump-calculadora", "Para vender", !temExtra(calc), temExtra(calc) ? `href="${calc.link}" ${EXT}` : 'data-desbloquear="calculadora"');
-}
 // Exemplos do Generador: [nome, foto, grabado, proporção]
 const EXEMPLOS = [["Mamá e hijo", "var-mama-hijo-foto", "var-mama-hijo-vaso"], ["Pareja", "var-pareja-foto", "var-pareja-vaso"],
   ["Mascota", "var-mascota-foto", "var-mascota-vaso"], ["Familia", "var-familia-foto", "var-familia-vaso"], ["Abuelos", "var-abuelos-foto", "var-abuelos-vaso"], ["Graduado", "var-graduado-foto", "var-graduado-vaso"]];
@@ -193,7 +184,7 @@ function slides() {
   s.push(`<article class="slide slide--capa"><div class="slide__img" style="background-image:url(${LQIP["capa-copos"]})"><picture><source media="(max-width: 900px)" srcset="img/capa-copos-m.webp?v=${VER}"><img src="img/capa-copos.webp?v=${VER}" alt="Vasos grabados con diseños del pack" fetchpriority="high" decoding="async"></picture></div>
     <div class="slide__txt"><span class="slide__marca">${ico("copo")}Pack 360 Láser Pro</span><h2>Más de 600 diseños listos para <em>grabar hoy</em></h2>
     <p>Elige un tema, descarga y graba. Todo en SVG y PNG para LightBurn, xTool y CorelDRAW.</p>
-    <div class="slide__acoes">${btn("Explorar diseños", "#disenos", "claro")}</div></div></article>`);
+    <div class="slide__acoes">${btn("Explorar diseños", C.packCompleto, "claro", "seta", EXT)}</div></div></article>`);
   if (!EU.gerador) s.push(`<article class="slide slide--falta"><div class="slide__img" style="background-image:url(${LQIP["banner-generador"]})"><picture><source media="(max-width: 900px)" srcset="img/banner-generador-m.webp?v=${VER}"><img src="img/banner-generador.webp?v=${VER}" alt="Foto de mamá y bebé convertida en grabado en un termo"></picture>${selos(C.generador.selos, C.generador.cor)}</div>
     <div class="slide__txt"><span class="slide__marca slide__marca--falta">${ico("cadeado")}Aún no lo tienes · Generador 360</span><h2>Convierte cualquier foto en un <em>diseño para grabar</em></h2>
     <p>Personas, parejas, familias y mascotas. Sube la foto, toca "Generar" y descarga el archivo listo para tu láser.</p>
@@ -267,7 +258,7 @@ const TELAS = {
   disenos() {
     return cab("Mis diseños", "Más de 600 diseños 360° organizados por tema. Abre la carpeta y descarga lo que necesites.",
       btn("Abrir el pack completo", C.packCompleto, "escuro", "abrir", EXT))
-    + `<section><div class="caixa__topo"><h2>Temas destacados</h2></div><div class="cartoes">${tilesPagos()}${C.temas.map(cartaoTema).join("")}</div></section>
+    + `<section><div class="caixa__topo"><h2>Temas destacados</h2></div><div class="cartoes">${C.temas.map(cartaoTema).join("")}</div></section>
       <section class="caixa"><div class="caixa__topo"><h2>Todas las carpetas</h2><small id="conta-pastas">${C.temas.length + C.pastas.length} temas</small></div>
         <div class="filtro">${ico("busca")}<input type="search" id="filtro" placeholder="Filtrar: fútbol, Marvel, infantil…" aria-label="Filtrar temas"></div>
         <div class="pastas" id="pastas" style="margin-top:8px">${[...C.temas, ...C.pastas].map(([n, id]) => `<a class="pasta" href="${DRIVE(id)}" ${EXT} data-nome="${esc(norm(n))}">${ico("disenos")}<span>${esc(n)}</span>${ico("abrir")}</a>`).join("")}</div>
