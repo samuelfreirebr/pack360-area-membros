@@ -30,4 +30,9 @@ assert.equal(S.acesso('ninguem@x.com'), null);
 // produto de outro funil não libera acesso
 await S.registrarVenda(venda('9', 'Robot HackerBook', 'paid', 'main', 'outro-funil'));
 assert.equal(S.acesso('ana@x.com'), null);
+// histórico de acessos: contagens por cliente
+const ev = (t, tipo, ip = '1.1.1.1') => ({ t, email: 'ana@x.com', tipo, ip });
+const [r] = S.resumoAcessos([ev('2026-12-02T10:00:00Z', 'login'), ev('2026-12-02T10:01:00Z', 'ativo'), ev('2026-12-02T10:02:00Z', 'ativo', '2.2.2.2'),
+  ev('2026-12-02T10:03:00Z', 'tela'), ev('2026-12-02T09:00:00Z', 'login-falhou'), ev('2026-12-02T10:04:00Z', 'abrir')]);
+assert.deepEqual(r, { email: 'ana@x.com', primeiro: '2026-12-02T09:00:00Z', ultimo: '2026-12-02T10:04:00Z', logins: 1, falhas: 1, aberturas: 0, minutos: 2, cliques: 1, ips: 2 });
 console.log('ok: servidor');

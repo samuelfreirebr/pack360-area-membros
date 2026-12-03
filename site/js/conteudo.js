@@ -6,6 +6,9 @@ const DRIVE = id => "https://drive.google.com/drive/folders/" + id;
 
 const CONTEUDO = {
   // Suporte (WhatsApp): aparece no menu "Ayuda" e no rodapé de todas as telas.
+  // Microsoft Clarity (grava as sessões dos clientes): ID do projeto em clarity.microsoft.com. "" = desligado.
+  clarity: "",
+
   suporte: { numero: "+55 83 99174-6079", link: "https://wa.me/5583991746079" },
 
   packCompleto: DRIVE("1FqkxexNiM7SRT57t-234XHqnLN2qe5iQ"),

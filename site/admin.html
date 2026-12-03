@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Histórico de acessos · Pack 360</title>
+<style>
+/* ===== CENTRAL DE AJUSTES ===== */
+:root{
+  --fundo:#ffffff; --tinta:#0f1729; --suave:#5b6577; --linha:#e6e8ec;
+  --destaque:#1f6feb;   /* links e seleção */
+  --ok:#15803d; --erro:#b42318;
+  --fonte:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:14px/1.5 var(--fonte)}
+main{max-width:1240px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:18px;margin:32px 0 8px}
+p.sub{color:var(--suave);margin:0 0 24px}
+.barra{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+input{font:inherit;padding:9px 12px;border:1px solid var(--linha);border-radius:8px;min-width:280px}
+button{font:inherit;padding:9px 14px;border:1px solid var(--tinta);background:var(--tinta);color:#fff;border-radius:8px;cursor:pointer}
+button.sec{background:#fff;color:var(--tinta);border-color:var(--linha)}
+table{width:100%;border-collapse:collapse}
+th{font-weight:600;color:var(--suave);text-align:left;font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--linha);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--linha);vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.cli{cursor:pointer} tr.cli:hover td{background:#f6f8fb}
+.ok{color:var(--ok);font-weight:600} .bloq{color:var(--erro);font-weight:600}
+small{color:var(--suave)}
+[hidden]{display:none!important}
+.voltar{background:none;border:0;color:var(--destaque);padding:0;margin-bottom:8px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;margin:16px 0 8px}
+.grade b{display:block;font-size:18px}
+#aviso{color:var(--erro)}
+@media print{.barra,.voltar,#lista{display:none!important} main{padding:0}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Histórico de acessos</h1>
+  <p class="sub">Quem entrou na área de membros, quando, de onde e quanto tempo usou. Horários em Brasília.</p>
+
+  <div class="barra" id="barra-token">
+    <input id="token" type="password" placeholder="Chave do admin" autocomplete="off">
+    <button id="entrar">Carregar</button>
+    <span id="aviso"></span>
+  </div>
+
+  <section id="lista" hidden>
+    <div class="barra"><input id="busca" type="search" placeholder="Buscar por nome ou e-mail"><small id="total"></small></div>
+    <table>
+      <thead><tr><th>Cliente</th><th>Acesso</th><th>Primeira entrada</th><th>Última atividade</th><th>Entradas</th><th>Aberturas</th><th>Minutos de uso</th><th>Links abertos</th><th>IPs</th><th>Tentativas falhas</th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+  </section>
+
+  <section id="detalhe" hidden>
+    <button class="voltar" id="voltar">← Todos os clientes</button>
+    <h2 id="d-nome"></h2>
+    <div class="grade" id="d-numeros"></div>
+    <div class="barra"><button class="sec" id="csv">Baixar CSV</button><button class="sec" onclick="print()">Imprimir / PDF</button></div>
+    <h2>Compras</h2>
+    <table><thead><tr><th>Data</th><th>Produto</th><th>Status</th><th>Valor</th><th>Pedido</th></tr></thead><tbody id="d-pedidos"></tbody></table>
+    <h2>Linha do tempo</h2>
+    <table><thead><tr><th>Data e hora</th><th>Evento</th><th>Detalhe</th><th>IP</th><th>Aparelho</th></tr></thead><tbody id="d-eventos"></tbody></table>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const hora = t => t ? new Date(t).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "medium" }) : "";
+const NOMES = { login: "Entrou com o e-mail", "login-falhou": "Tentou entrar (sem compra ativa)", abriu: "Abriu o painel", tela: "Viu a tela", abrir: "Abriu link", ativo: "Minuto de uso", gerou: "Gerou arte no Generador" };
+const aparelho = ua => {
+  const so = /iPhone|iPad/.test(ua) ? "iPhone/iPad" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "";
+  const nav = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "";
+  return [so, nav].filter(Boolean).join(" · ") || ua.slice(0, 40);
+};
+let TOKEN = localStorage.getItem("p360-admin") || "", CLIENTES = [], ATUAL = null;
+$("#token").value = TOKEN;
+
+async function get(url) {
+  const r = await fetch(url, { headers: { "x-token": TOKEN } });
+  if (r.status === 404) throw new Error("Chave errada.");
+  if (!r.ok) throw new Error("Erro " + r.status);
+  return r.json();
+}
+async function carregar() {
+  TOKEN = $("#token").value.trim(); $("#aviso").textContent = "";
+  try {
+    CLIENTES = (await get("/api/admin/acessos")).clientes;
+    localStorage.setItem("p360-admin", TOKEN);
+    $("#barra-token").hidden = true; mostrarLista();
+  } catch (e) { $("#aviso").textContent = e.message; }
+}
+function mostrarLista() {
+  $("#detalhe").hidden = true; $("#lista").hidden = false;
+  const q = $("#busca").value.trim().toLowerCase();
+  const l = CLIENTES.filter(c => !q || (c.email + " " + c.nome).toLowerCase().includes(q));
+  $("#total").textContent = `${l.length} clientes com registro`;
+  $("#linhas").innerHTML = l.map(c => `<tr class="cli" data-email="${esc(c.email)}">
+    <td><b>${esc(c.nome || "—")}</b><br><small>${esc(c.email)}</small></td>
+    <td class="${c.ativo ? "ok" : "bloq"}">${c.ativo ? "Ativo" : "Bloqueado"}</td>
+    <td>${hora(c.primeiro)}</td><td>${hora(c.ultimo)}</td>
+    <td class="n">${c.logins}</td><td class="n">${c.aberturas}</td><td class="n">${c.minutos}</td><td class="n">${c.cliques}</td><td class="n">${c.ips}</td><td class="n">${c.falhas}</td></tr>`).join("")
+    || `<tr><td colspan="10"><small>Nenhum acesso registrado ainda.</small></td></tr>`;
+}
+async function abrir(email) {
+  const d = ATUAL = await get("/api/admin/acessos?email=" + encodeURIComponent(email));
+  $("#lista").hidden = true; $("#detalhe").hidden = false; scrollTo(0, 0);
+  const ev = d.eventos, conta = t => ev.filter(e => e.tipo === t).length;
+  $("#d-nome").innerHTML = `${esc(d.nome || d.email)} <small>${esc(d.email)} · <span class="${d.ativo ? "ok" : "bloq"}">${d.ativo ? "acesso ativo" : "acesso bloqueado"}</span></small>`;
+  $("#d-numeros").innerHTML = [["Primeira entrada", hora(ev[0]?.t) || "—"], ["Última atividade", hora(ev.at(-1)?.t) || "—"], ["Entradas", conta("login")], ["Aberturas do painel", conta("abriu")], ["Minutos de uso", conta("ativo")], ["Links abertos", conta("abrir")], ["IPs diferentes", new Set(ev.map(e => e.ip)).size]]
+    .map(([r, v]) => `<div><small>${r}</small><b>${v}</b></div>`).join("");
+  $("#d-pedidos").innerHTML = Object.entries(d.pedidos).map(([id, p]) => `<tr><td>${hora(p.data)}</td><td>${esc(p.produto)}</td><td>${esc(p.status)}</td><td>${p.valor ?? ""}</td><td><small>${esc(id)}</small></td></tr>`).join("") || `<tr><td colspan="5"><small>Sem compras registradas.</small></td></tr>`;
+  $("#d-eventos").innerHTML = ev.slice().reverse().map(e => `<tr><td>${hora(e.t)}</td><td>${NOMES[e.tipo] || esc(e.tipo)}</td><td>${esc(e.alvo || "")}</td><td>${esc(e.ip)}</td><td title="${esc(e.ua)}">${esc(aparelho(e.ua || ""))}</td></tr>`).join("") || `<tr><td colspan="5"><small>Nenhum evento.</small></td></tr>`;
+}
+function baixarCsv() {
+  const c = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const linhas = [["data_utc", "data_brasilia", "email", "evento", "detalhe", "ip", "navegador"], ...ATUAL.eventos.map(e => [e.t, hora(e.t), e.email, NOMES[e.tipo] || e.tipo, e.alvo, e.ip, e.ua])];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + linhas.map(l => l.map(c).join(",")).join("\n")], { type: "text/csv" }));
+  a.download = `acessos-${ATUAL.email}.csv`; a.click();
+}
+$("#entrar").onclick = carregar;
+$("#token").onkeydown = e => e.key === "Enter" && carregar();
+$("#busca").oninput = mostrarLista;
+$("#voltar").onclick = mostrarLista;
+$("#csv").onclick = baixarCsv;
+$("#linhas").onclick = e => { const tr = e.target.closest("tr.cli"); if (tr) abrir(tr.dataset.email); };
+if (TOKEN) carregar();
+</script>
+</body>
+</html>

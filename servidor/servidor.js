@@ -152,6 +152,32 @@ function lerCorpo(req, max) {
 }
 const admin = req => ENV.TOKEN_ADMIN && req.headers['x-token'] === ENV.TOKEN_ADMIN;
 
+// ---------- registro de acessos (prova em chargeback) ----------
+// Um evento por linha em /dados/acessos.jsonl. Só acrescenta, nunca reescreve.
+const ARQ_ACESSOS = path.join(PASTA_DADOS, 'acessos.jsonl');
+const ipDe = req => String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
+function registrar(req, email, tipo, extra = {}) {
+  const linha = JSON.stringify({ t: new Date().toISOString(), email: limpa(email), tipo, ip: ipDe(req), ua: String(req.headers['user-agent'] || '').slice(0, 300), ...extra }) + '\n';
+  fs.mkdir(PASTA_DADOS, { recursive: true }).then(() => fs.appendFile(ARQ_ACESSOS, linha)).catch(e => console.error('acessos', e.message));
+}
+// ponytail: lê o arquivo inteiro a cada consulta do admin; separar por mês se passar de ~50 MB.
+async function lerAcessos() {
+  const txt = await fs.readFile(ARQ_ACESSOS, 'utf8').catch(() => '');
+  return txt.split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+}
+// Uma linha por cliente: primeira e última entrada, quantas vezes entrou, minutos de uso (1 "ativo" por minuto com a tela aberta).
+export function resumoAcessos(eventos) {
+  const por = {};
+  for (const e of eventos) {
+    const r = por[e.email] ||= { email: e.email, primeiro: e.t, ultimo: e.t, logins: 0, falhas: 0, aberturas: 0, minutos: 0, cliques: 0, ips: new Set() };
+    if (e.t < r.primeiro) r.primeiro = e.t; if (e.t > r.ultimo) r.ultimo = e.t;
+    const k = { login: 'logins', 'login-falhou': 'falhas', abriu: 'aberturas', ativo: 'minutos', abrir: 'cliques' }[e.tipo];
+    if (k) r[k]++;
+    if (e.ip) r.ips.add(e.ip);
+  }
+  return Object.values(por).map(r => ({ ...r, ips: r.ips.size })).sort((a, b) => b.ultimo.localeCompare(a.ultimo));
+}
+
 async function rotas(req, res) {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
@@ -169,11 +195,20 @@ async function rotas(req, res) {
   if (p === '/api/entrar' && req.method === 'POST') {
     const { email } = JSON.parse(await lerCorpo(req, 2e3) || '{}');
     const a = acesso(email);
+    registrar(req, email, a ? 'login' : 'login-falhou');
     if (!a) return json(res, 404, { erro: 'no-encontrado' });
     return json(res, 200, a, { 'Set-Cookie': `p360=${cookieDe(a.email)}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax${ENV.NODE_ENV === 'production' ? '; Secure' : ''}` });
   }
   if (p === '/api/sair') return json(res, 200, { ok: true }, { 'Set-Cookie': 'p360=; Path=/; Max-Age=0' });
-  if (p === '/api/eu') { const a = sessao(req); return a ? json(res, 200, a) : json(res, 401, { erro: 'sesion' }); }
+  if (p === '/api/eu') { const a = sessao(req); if (a) registrar(req, a.email, 'abriu'); return a ? json(res, 200, a) : json(res, 401, { erro: 'sesion' }); }
+  // telas vistas, links abertos (pastas do Drive, bônus) e 1 "ativo" por minuto com a tela aberta
+  if (p === '/api/evento' && req.method === 'POST') {
+    const a = sessao(req); if (!a) return json(res, 401, { erro: 'sesion' });
+    const { tipo, alvo } = JSON.parse(await lerCorpo(req, 2e3) || '{}');
+    if (!['tela', 'abrir', 'ativo'].includes(tipo)) return json(res, 400, { erro: 'tipo' });
+    registrar(req, a.email, tipo, alvo ? { alvo: String(alvo).slice(0, 300) } : {});
+    return json(res, 200, { ok: true });
+  }
 
   if (p === '/api/generar' && req.method === 'POST') {
     const a = sessao(req);
@@ -190,7 +225,7 @@ async function rotas(req, res) {
     try {
       const r = await gerarArte(foto, formato === '4:3' ? '4:3' : '3:4', !a.gerador);
       g.hoje++; g.total++; db.dia.total++; salvar();
-      console.log('gerado', a.email, r.custo);
+      console.log('gerado', a.email, r.custo); registrar(req, a.email, 'gerou');
       return json(res, 200, { imagem: r.imagem, usadas: g.total, mockup: !a.gerador });
     } catch (e) { console.error(e.message); return json(res, 502, { erro: 'ia' }); }
   }
@@ -226,6 +261,12 @@ async function rotas(req, res) {
     db.segredosCakto = [...new Set([...(db.segredosCakto || []), segredo])].slice(-3);
     await salvar();
     return json(res, 200, { ok: true, total: db.segredosCakto.length });
+  }
+  // histórico de acessos: sem e-mail, uma linha por cliente; com ?email=, todos os eventos dele e as compras
+  if (p === '/api/admin/acessos' && admin(req)) {
+    const email = limpa(url.searchParams.get('email')), todos = await lerAcessos();
+    if (email) return json(res, 200, { email, nome: db.clientes[email]?.nome || '', ativo: !!acesso(email), pedidos: db.clientes[email]?.pedidos || {}, eventos: todos.filter(e => e.email === email) });
+    return json(res, 200, { clientes: resumoAcessos(todos).map(r => ({ ...r, nome: db.clientes[r.email]?.nome || '', ativo: !!acesso(r.email) })) });
   }
   if (p === '/api/admin/resumo' && admin(req)) {
     const cs = Object.values(db.clientes);

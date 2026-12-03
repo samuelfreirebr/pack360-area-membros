@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 53; // subir quando trocar imagem com o mesmo nome. Subir JUNTO os ?v= do index.html (cache de 1 ano)
+const VER = 54; // subir quando trocar imagem com o mesmo nome. Subir JUNTO os ?v= do index.html (cache de 1 ano)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -350,6 +350,7 @@ function irPara() {
   if (!TELAS[r]) r = "inicio";
   clearInterval(timerVitrine);
   $("#conteudo").innerHTML = TELAS[r]();
+  evento("tela", r);
   $$("[data-rota]").forEach(a => a.dataset.rota === r ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   $("#trilha").innerHTML = `<span>Mi pack</span>${ROTAS[r][0]}`;
   document.title = ROTAS[r][0] + " · Mi Pack 360";
@@ -375,8 +376,24 @@ async function api(url, corpo) {
   return { st: r.status, j: await r.json().catch(() => ({})) };
 }
 function carga(mostrar, txt) { if (txt) $("#carga-txt").textContent = txt; $("#carga").classList.toggle("some", !mostrar); }
+/* ---------- registro de uso (histórico de acessos no admin) ---------- */
+const evento = (tipo, alvo) => fetch("/api/evento", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo, alvo }) }).catch(() => {});
+// 1 "ativo" por minuto só com a tela aberta e visível = tempo de uso
+setInterval(() => { if (EU && document.visibilityState === "visible") evento("ativo"); }, 60000);
+// links que saem do painel (pastas do Drive, bônus, checkout, WhatsApp)
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href^='http']"); if (!a || !EU) return;
+  evento("abrir", `${a.textContent.trim().replace(/\s+/g, " ").slice(0, 80)} | ${a.href}`);
+}, true);
+// Microsoft Clarity: grava a sessão (vídeo da tela, cliques) com o e-mail do cliente. ID em conteudo.js.
+function clarity(email) {
+  if (!C.clarity || window.clarity) return;
+  (function (c, l, a, r, i, t, y) { c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); }; t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i; y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y); })(window, document, "clarity", "script", C.clarity);
+  window.clarity("identify", email); window.clarity("set", "email", email);
+}
 function abrirApp(eu) {
   EU = { ...eu, produtos: eu.produtos || [] };
+  clarity(EU.email);
   montarCasca(); atualizarPilula();
   $("#login").hidden = true; $("#app").hidden = false;
   irPara(); setTimeout(() => carga(false), 300);
