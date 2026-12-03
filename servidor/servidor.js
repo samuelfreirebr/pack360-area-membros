@@ -109,6 +109,23 @@ function validaCom(bruto, headers, corpo, segredo) {
   return typeof corpo?.secret === 'string' && igual(corpo.secret, segredo);
 }
 
+// ---------- fila do WhatsApp de vendas ----------
+// Todo aviso da Cakto (abandono, Pix/OXXO gerado, recusada, aprovada…) vai inteiro para eventos-whatsapp.jsonl.
+// O Mac do Samuel lê por /api/fila-whatsapp?desde=N (N = linhas já lidas) e manda as mensagens pela ponte local.
+// Só "venda" mexe no acesso: abandono, recusa e pagamento gerado não registram compra.
+const ARQ_FILA = path.join(PASTA_DADOS, 'eventos-whatsapp.jsonl');
+export const nomeEvento = corpo => String(corpo?.event?.custom_id || corpo?.event || '');
+export const ehVenda = ev => !/abandon|refused|_gerado$/.test(ev);
+function guardarNaFila(corpo) {
+  const linha = JSON.stringify({ t: new Date().toISOString(), evento: nomeEvento(corpo), data: corpo.data }) + '\n';
+  return fs.mkdir(PASTA_DADOS, { recursive: true }).then(() => fs.appendFile(ARQ_FILA, linha)).catch(e => console.error('fila', e.message));
+}
+// ponytail: a leitura usa o mesmo secret do webhook da Cakto (já está no servidor e no Mac); token próprio se um dia outro sistema ler.
+const leitorFila = req => [ENV.CAKTO_SECRET, ...(db.segredosCakto || [])].filter(Boolean).some(s => {
+  const t = String(req.headers['x-token'] || '');
+  return t.length === s.length && timingSafeEqual(Buffer.from(t), Buffer.from(s));
+});
+
 // ---------- sessão (cookie assinado) ----------
 const assinar = v => createHmac('sha256', SEGREDO).update(v).digest('base64url');
 const cookieDe = email => { const v = Buffer.from(email).toString('base64url'); return `${v}.${assinar(v)}`; };
@@ -188,8 +205,16 @@ async function rotas(req, res) {
     const bruto = await lerCorpo(req, 1e6);
     let corpo; try { corpo = JSON.parse(bruto); } catch { return json(res, 400, { erro: 'json' }); }
     if (!webhookValido(bruto, req.headers, corpo)) return json(res, 401, { erro: 'assinatura' });
-    if (corpo.data) await registrarVenda(corpo);
+    if (corpo.data) {
+      if (ehVenda(nomeEvento(corpo))) await registrarVenda(corpo);
+      await guardarNaFila(corpo);
+    }
     return json(res, 200, { ok: true });
+  }
+  if (p === '/api/fila-whatsapp' && (admin(req) || leitorFila(req))) {
+    const linhas = (await fs.readFile(ARQ_FILA, 'utf8').catch(() => '')).split('\n').filter(Boolean);
+    const desde = Math.max(0, +url.searchParams.get('desde') || 0);
+    return json(res, 200, { total: linhas.length, eventos: linhas.slice(desde).map(l => JSON.parse(l)) });
   }
 
   if (p === '/api/entrar' && req.method === 'POST') {

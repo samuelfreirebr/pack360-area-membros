@@ -36,3 +36,9 @@ const [r] = S.resumoAcessos([ev('2026-12-02T10:00:00Z', 'login'), ev('2026-12-02
   ev('2026-12-02T10:03:00Z', 'tela'), ev('2026-12-02T09:00:00Z', 'login-falhou'), ev('2026-12-02T10:04:00Z', 'abrir')]);
 assert.deepEqual(r, { email: 'ana@x.com', primeiro: '2026-12-02T09:00:00Z', ultimo: '2026-12-02T10:04:00Z', logins: 1, falhas: 1, aberturas: 0, minutos: 2, cliques: 1, ips: 2 });
 console.log('ok: servidor');
+
+// fila do WhatsApp: abandono, recusa e pagamento gerado não viram compra
+assert.ok(S.ehVenda('purchase_approved') && S.ehVenda('refund') && S.ehVenda(''));
+for (const ev of ['checkout_abandonment', 'purchase_refused', 'pix_gerado', 'boleto_gerado']) assert.ok(!S.ehVenda(ev), ev);
+assert.equal(S.nomeEvento({ event: { custom_id: 'pix_gerado' } }), 'pix_gerado');
+
