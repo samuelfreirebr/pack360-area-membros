@@ -78,6 +78,9 @@ const aparelho = ua => {
   const nav = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "";
   return [so, nav].filter(Boolean).join(" · ") || ua.slice(0, 40);
 };
+// link com #chave=... já entra (o que vem depois do # não vai para o servidor); a chave sai da barra de endereço
+const doLink = new URLSearchParams(location.hash.slice(1)).get("chave");
+if (doLink) { localStorage.setItem("p360-admin", doLink.trim()); history.replaceState(null, "", location.pathname); }
 let TOKEN = localStorage.getItem("p360-admin") || "", CLIENTES = [], ATUAL = null;
 $("#token").value = TOKEN;
 
