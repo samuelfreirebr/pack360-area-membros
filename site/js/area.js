@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 54; // subir quando trocar imagem com o mesmo nome. Subir JUNTO os ?v= do index.html (cache de 1 ano)
+const VER = 55; // subir quando trocar imagem com o mesmo nome. Subir JUNTO os ?v= do index.html (cache de 1 ano)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -386,10 +386,11 @@ document.addEventListener("click", e => {
   evento("abrir", `${a.textContent.trim().replace(/\s+/g, " ").slice(0, 80)} | ${a.href}`);
 }, true);
 // Microsoft Clarity: grava a sessão (vídeo da tela, cliques) com o e-mail do cliente. ID em conteudo.js.
+// Carrega já na tela de login (grava a tentativa também); depois do login, marca a gravação com o e-mail.
 function clarity(email) {
-  if (!C.clarity || window.clarity) return;
-  (function (c, l, a, r, i, t, y) { c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); }; t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i; y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y); })(window, document, "clarity", "script", C.clarity);
-  window.clarity("identify", email); window.clarity("set", "email", email);
+  if (!C.clarity) return;
+  if (!window.clarity) (function (c, l, a, r, i, t, y) { c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); }; t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i; y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y); })(window, document, "clarity", "script", C.clarity);
+  if (email) { window.clarity("identify", email); window.clarity("set", "email", email); }
 }
 function abrirApp(eu) {
   EU = { ...eu, produtos: eu.produtos || [] };
@@ -597,5 +598,6 @@ async function baixar(b) {
 }
 
 /* ---------- início ---------- */
+clarity();
 const mostrarLogin = () => { $("#login").hidden = false; carga(false); };
 api("/api/eu").then(({ st, j }) => st === 200 ? abrirApp(j) : mostrarLogin()).catch(mostrarLogin);
