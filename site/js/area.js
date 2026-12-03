@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 52; // subir quando trocar imagem com o mesmo nome (o navegador baixa a nova)
+const VER = 53; // subir quando trocar imagem com o mesmo nome. Subir JUNTO os ?v= do index.html (cache de 1 ano)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -18,6 +18,7 @@ const P = {
   disenos: '<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h3.8l1.7 1.8h7.5A1.5 1.5 0 0 1 20 9.3v8.2a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/>',
   bonos: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M12 9v11M4 13h16M12 9s-1.4-4.5-3.8-4.5a2.2 2.2 0 0 0 0 4.5M12 9s1.4-4.5 3.8-4.5a2.2 2.2 0 0 1 0 4.5"/>',
   extras: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13.5v6M13.5 16.5h6"/>',
+  whats: '<path d="M4.5 19.5l1.2-3.6A8 8 0 1 1 8.4 18.6z"/>',
   ayuda: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.8-.9 1.4v.5M12 16.6v.1"/>',
   sair: '<path d="M14 4.5h3.5A1.5 1.5 0 0 1 19 6v12a1.5 1.5 0 0 1-1.5 1.5H14M9.5 16.5 5 12l4.5-4.5M5 12h10"/>',
   seta: '<path d="M5 12h14M13 6l6 6-6 6"/>', abrir: '<path d="M8 16 16 8M9.5 8H16v6.5"/>',
@@ -64,7 +65,7 @@ function montarCasca() {
   };
   $("#nav").innerHTML = `<div><div class="menu__titulo">Mi pack</div>${["inicio", "disenos", "generador"].map(item).join("")}</div>
     <div><div class="menu__titulo">Contenido</div>${["bonos", "extras"].map(item).join("")}</div>
-    <div><div class="menu__titulo">Ayuda</div>${item("ayuda")}</div>`;
+    <div><div class="menu__titulo">Ayuda</div>${item("ayuda")}<a class="menu__item" href="${C.suporte.link}" ${EXT}>${ico("whats")}<span>Soporte WhatsApp</span></a></div>`;
   $("#menu-criar").innerHTML = `${ico(EU.gerador ? "gerador" : "cadeado")}<span>${EU.gerador ? "Crear diseño con IA" : "Desbloquear Generador"}</span>`;
   const aba = (r, centro) => {
     const [nome, i] = ROTAS[r]; const curto = { generador: "Generador", extras: "Extras" }[r] || nome;
@@ -342,7 +343,7 @@ const TELAS = {
       ${rodape()}`;
   },
 };
-const rodape = () => `<p class="rodape">Pack 360 Láser Pro · <a href="#ayuda">¿Necesitas ayuda? Mira las preguntas frecuentes</a></p>`;
+const rodape = () => `<p class="rodape">Pack 360 Láser Pro · ¿Necesitas ayuda? <a href="${C.suporte.link}" ${EXT}>Escríbenos por WhatsApp: ${C.suporte.numero}</a></p>`;
 
 function irPara() {
   let r = location.hash.slice(1);

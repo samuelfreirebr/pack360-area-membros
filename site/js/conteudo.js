@@ -5,6 +5,9 @@
 const DRIVE = id => "https://drive.google.com/drive/folders/" + id;
 
 const CONTEUDO = {
+  // Suporte (WhatsApp): aparece no menu "Ayuda" e no rodapé de todas as telas.
+  suporte: { numero: "+55 83 99174-6079", link: "https://wa.me/5583991746079" },
+
   packCompleto: DRIVE("1FqkxexNiM7SRT57t-234XHqnLN2qe5iQ"),
 
   // Generador 360 (upsell). checkout = link da Cakto para quem ainda não comprou.
