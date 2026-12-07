@@ -39,6 +39,6 @@ console.log('ok: servidor');
 
 // fila do WhatsApp: abandono, recusa e pagamento gerado não viram compra
 assert.ok(S.ehVenda('purchase_approved') && S.ehVenda('refund') && S.ehVenda(''));
-for (const ev of ['checkout_abandonment', 'purchase_refused', 'pix_gerado', 'boleto_gerado']) assert.ok(!S.ehVenda(ev), ev);
+for (const ev of ['checkout_abandonment', 'purchase_refused', 'pix_gerado', 'boleto_gerado', 'pix_expirado', 'refund_requested', 'dispute_defense_requested']) assert.ok(!S.ehVenda(ev), ev);
 assert.equal(S.nomeEvento({ event: { custom_id: 'pix_gerado' } }), 'pix_gerado');
 

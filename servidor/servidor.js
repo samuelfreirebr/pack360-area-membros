@@ -115,7 +115,8 @@ function validaCom(bruto, headers, corpo, segredo) {
 // Só "venda" mexe no acesso: abandono, recusa e pagamento gerado não registram compra.
 const ARQ_FILA = path.join(PASTA_DADOS, 'eventos-whatsapp.jsonl');
 export const nomeEvento = corpo => String(corpo?.event?.custom_id || corpo?.event || '');
-export const ehVenda = ev => !/abandon|refused|_gerado$/.test(ev);
+// Pedido de reembolso (janela aberta) e defesa de chargeback não mexem no acesso: só o reembolso feito (refund) tira.
+export const ehVenda = ev => !/abandon|refused|_gerado$|_expirado$|refund_requested|dispute_defense/.test(ev);
 function guardarNaFila(corpo) {
   const linha = JSON.stringify({ t: new Date().toISOString(), evento: nomeEvento(corpo), data: corpo.data }) + '\n';
   return fs.mkdir(PASTA_DADOS, { recursive: true }).then(() => fs.appendFile(ARQ_FILA, linha)).catch(e => console.error('fila', e.message));
