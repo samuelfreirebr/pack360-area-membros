@@ -57,3 +57,8 @@ assert.equal(S.limparPedido('x'.repeat(500)).length, 200);
 assert.ok(S.promptDe('personalizado', 'playa con palmeras').includes('"playa con palmeras"'));
 assert.equal(S.promptDe('navidad'), S.ESTILOS.navidad);
 console.log('ok: personalizado');
+
+// galeria: só aceita o nome no formato <horário>-<estilo> (nada de ../)
+assert.ok(S.idArteValido('1765400000000-navidad'));
+assert.ok(!S.idArteValido('../clientes') && !S.idArteValido('1765400000000-../x') && !S.idArteValido(''));
+console.log('ok: galeria');

@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 60; // subir quando trocar imagem com o mesmo nome. Subir JUNTO os ?v= do index.html (cache de 1 ano)
+const VER = 61; // subir quando trocar imagem com o mesmo nome. Subir JUNTO os ?v= do index.html (cache de 1 ano)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -306,7 +306,7 @@ const TELAS = {
   },
 
   generador() {
-    if (!podeGerar()) return ofertaGera()
+    if (!podeGerar()) return gratisBarra() + galeriaBox("Tus diseños") + ofertaGera()
       + `      <section><div class="caixa__topo"><h2>Así funciona</h2></div><div class="passos">
         <div class="passo"><div class="passo__n">01</div><h3>Sube la foto</h3><p>Desde tu celular o tu computadora.</p></div>
         <div class="passo"><div class="passo__n">02</div><h3>Toca "Generar"</h3><p>La IA dibuja la foto en estilo grabado, con alto contraste.</p></div>
@@ -347,7 +347,7 @@ const TELAS = {
             <p class="nota">Abre el PNG en LightBurn, ajusta el ancho a la vuelta de tu vaso y graba. Haz una prueba antes de grabar la pieza del cliente.</p>
           </div></section>
       </div>
-      <section class="caixa" id="hist-box" hidden><div class="caixa__topo"><h2>Creados hoy</h2><small>Se borran al cerrar la página: descarga los que te gusten.</small></div><div class="historial" id="historial"></div></section>
+      ${galeriaBox("Tus diseños")}
       ${rodape()}`;
   },
 };
@@ -369,6 +369,7 @@ function irPara() {
   if (r === "inicio") ligarVitrine();
   if (r === "disenos") ligarFiltro();
   if (r === "generador" && $("#subir")) ligarGerador();   // vale também para a prova grátis
+  if (r === "generador") carregarGaleria();              // galeria das artes do cliente (com ou sem grátis)
 }
 function ligarFiltro() {
   $("#filtro").addEventListener("input", e => {
@@ -477,7 +478,29 @@ const gratisBarra = () => { const n = EU.pruebas || 0, u = Math.min(n, EU.usadas
   return `<section class="pruebas" id="gratis"><div class="pruebas__topo"><span class="gera-hero__marca">${ico("coroa")}Generador 360 · Prueba gratis</span>
     <b>${n - u > 0 ? `Te quedan ${n - u} de ${n} diseños gratis` : "Usaste tus diseños gratis"}</b></div>
     <div class="pruebas__barra" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${u}">${Array.from({ length: n }, (_, k) => `<i${k < u ? ' class="usada"' : ""}></i>`).join("")}</div>
-    <p>Crea tu diseño gratis y míralo girando en el vaso. Si te gusta, lo desbloqueas y descargas el PNG listo para tu láser, <b>con diseños ilimitados</b>.</p></section>`; };
+    <p>${n - u > 0 ? "Crea tu diseño gratis y míralo girando en el vaso. Si te gusta, lo desbloqueas y descargas el PNG listo para tu láser, <b>con diseños ilimitados</b>."
+      : "Tus diseños están guardados aquí abajo. Desbloquea el Generador 360 para descargarlos en PNG y crear <b>todos los que quieras</b>."}</p></section>`; };
+// galeria das artes do cliente (guardadas no servidor). Quem não comprou vê com marca d'água; baixar leva ao checkout.
+const galeriaBox = titulo => `<section class="caixa galeria360" id="galeria360" hidden><div class="caixa__topo"><h2>${titulo}</h2><small id="galeria-info"></small></div><div class="galeria360__grade" id="galeria-grade"></div></section>`;
+async function carregarGaleria() {
+  const box = $("#galeria360"); if (!box) return;
+  const { st, j } = await api("/api/mis-artes").catch(() => ({}));
+  if (st !== 200 || !j.artes.length) return;
+  const nome = Object.fromEntries(ESTILOS.map(([k, n]) => [k, n]));
+  $("#galeria-grade").innerHTML = j.artes.map(a => `<figure><canvas data-arte="${a.id}"></canvas><figcaption><span><b>${nome[a.estilo] || "Diseño"}</b><small>${new Date(a.t).toLocaleDateString()}</small></span>
+    <button class="btn btn-verde" ${EU.gerador ? `data-baixar-arte="${a.id}"` : 'data-desbloquear="gerador"'}><span>Descargar PNG</span><span class="btn__ico">${ico("baixar")}</span></button></figcaption></figure>`).join("");
+  $("#galeria-info").textContent = `${j.artes.length} ${j.artes.length === 1 ? "diseño" : "diseños"}`;
+  box.hidden = false;
+  for (const a of j.artes) { // miniatura leve (900 px) com a mesma marca d'água da tela
+    const r = await processar(`/api/arte?id=${a.id}`, a.estilo, !EU.gerador, 900);
+    const c = $(`[data-arte="${a.id}"]`); if (c) desenharArte(c, r);
+  }
+  $$("[data-baixar-arte]").forEach(b => b.onclick = async () => {
+    const id = b.dataset.baixarArte, r = await processar(`/api/arte?id=${id}`, id.split("-")[1], false);
+    const blob = await new Promise(ok => r.png.toBlob(ok, "image/png")), x = document.createElement("a");
+    x.href = URL.createObjectURL(blob); x.download = `pack360-diseno-360-${id}.png`; document.body.append(x); x.click(); x.remove();
+  });
+}
 const historico = [];
 const nomeBase = () => "pack360-diseno-" + new Date().toISOString().slice(0, 16).replace(/\D/g, "");
 
@@ -559,13 +582,13 @@ async function gerar() {
   if (!$("#resultado")) return;
   botoes.forEach(b => $(b) && ($(b).disabled = false));
   if (erro) { estado(res ? "resultado" : "vazio"); mostrarErro(erro); return; }
-  mostrarResultado(); desenharHistorico();
+  mostrarResultado(); carregarGaleria();
   if (innerWidth < 900) $("#resultado").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 // Arte da IA -> PNG final. Cenário: recorta o meio até 1,875:1. Elegante: completa as laterais com preto até 3:1 (nunca corta).
-async function processar(dataUrl, est, prueba) {
+async function processar(dataUrl, est, prueba, largura = 3000) {
   const img = new Image(); img.src = dataUrl; await img.decode();
-  const [W, H] = FINAL[est] || FINAL.outro, iw = img.naturalWidth, ih = img.naturalHeight;
+  const [W, H] = (FINAL[est] || FINAL.outro).map(v => Math.round(v * largura / 3000)), iw = img.naturalWidth, ih = img.naturalHeight;
   const c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d");
   ctx.imageSmoothingQuality = "high";
   const k = est === "elegante" ? H / ih : Math.max(W / iw, H / ih);
@@ -575,8 +598,9 @@ async function processar(dataUrl, est, prueba) {
   return { w: W, h: H, png: c, prueba, estilo: est, miniatura: t.toDataURL("image/jpeg", .7) };
 }
 // prueba grátis: a tela mostra a arte com marca d'água; o PNG limpo só depois da compra
-function vistaArte() {
-  const c = $("#c-arte"); c.width = res.w; c.height = res.h; const ctx = c.getContext("2d");
+const vistaArte = () => desenharArte($("#c-arte"), res);
+function desenharArte(c, res) {
+  c.width = res.w; c.height = res.h; const ctx = c.getContext("2d");
   ctx.drawImage(res.png, 0, 0);
   if (!res.prueba) return;
   ctx.save(); ctx.translate(res.w / 2, res.h / 2); ctx.rotate(-0.35);

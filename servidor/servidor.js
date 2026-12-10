@@ -12,7 +12,7 @@
 import http from 'node:http';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 
 const ENV = process.env;
@@ -191,6 +191,22 @@ async function gerarArte(fotoDataUrl, estilo, pedido) {
   return { imagem: 'data:image/png;base64,' + b64, custo: j?.usage?.cost ?? null };
 }
 
+// ---------- galeria: as artes de cada cliente (só a arte da IA; a foto do cliente não fica guardada) ----------
+// /dados/artes/<código do e-mail>/<horário>-<estilo>.png. Só o dono vê (cookie de sessão).
+// ponytail: guarda todas no disco do volume; limpar as antigas se o volume encher (~1,5 MB por arte).
+const PASTA_ARTES = path.join(PASTA_DADOS, 'artes');
+const pastaDe = email => path.join(PASTA_ARTES, createHash('sha256').update(limpa(email)).digest('hex').slice(0, 20));
+export const idArteValido = id => /^\d{13}-[a-z]{4,15}$/.test(String(id || ''));
+async function guardarArte(email, estilo, dataUrl) {
+  const dir = pastaDe(email); await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(path.join(dir, `${Date.now()}-${estilo}.png`), Buffer.from(dataUrl.split(',')[1], 'base64'));
+}
+async function listarArtes(email) {
+  const nomes = await fs.readdir(pastaDe(email)).catch(() => []);
+  return nomes.map(n => n.replace(/\.png$/, '')).filter(idArteValido).sort().reverse().slice(0, 24)
+    .map(id => ({ id, estilo: id.split('-')[1], t: +id.split('-')[0] }));
+}
+
 // ---------- HTTP ----------
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css',
   '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
@@ -287,9 +303,21 @@ async function rotas(req, res) {
     try {
       const e = estiloValido(estilo), r = await gerarArte(foto, e, pedido);
       g.hoje++; g.total++; db.dia.total++; salvar();
+      await guardarArte(a.email, e, r.imagem).catch(x => console.error('arte', x.message));
       console.log('gerado', a.email, e, r.custo); registrar(req, a.email, 'gerou', { estilo: e, ...(e === 'personalizado' && { pedido: limparPedido(pedido) }) });
       return json(res, 200, { imagem: r.imagem, usadas: g.total, estilo: e, prueba: !a.gerador });
     } catch (e) { console.error(e.message); return json(res, 502, { erro: 'ia' }); }
+  }
+
+  // galeria do cliente: lista e cada arte (só as dele)
+  if (p === '/api/mis-artes') { const a = sessao(req); return a ? json(res, 200, { artes: await listarArtes(a.email) }) : json(res, 401, { erro: 'sesion' }); }
+  if (p === '/api/arte') {
+    const a = sessao(req), id = url.searchParams.get('id');
+    if (!a) return json(res, 401, { erro: 'sesion' });
+    if (!idArteValido(id)) return json(res, 400, { erro: 'id' });
+    try { const dados = await fs.readFile(path.join(pastaDe(a.email), id + '.png'));
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=31536000, immutable' }); return res.end(dados);
+    } catch { return json(res, 404, { erro: 'no-existe' }); }
   }
 
   // Importar compradores antigos: uma linha por e-mail; ",generador" no fim libera o Generador.
