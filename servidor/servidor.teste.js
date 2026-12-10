@@ -17,7 +17,7 @@ const sig = createHmac('sha256', 'seg').update(`${ts}.${bruto}`).digest('hex');
 assert.ok(S.webhookValido(bruto, { 'x-cakto-signature': 'v1=' + sig, 'x-cakto-timestamp': ts }, {}, 'seg'));
 
 await S.registrarVenda(corpo);
-assert.deepEqual(S.acesso('ana@x.com'), { email: 'ana@x.com', nome: 'Ana', gerador: false, usadas: 0, pruebas: 0, produtos: ['pack 360 láser pro'] });
+assert.deepEqual(S.acesso('ana@x.com'), { email: 'ana@x.com', nome: 'Ana', gerador: false, usadas: 0, pruebas: 3, produtos: ['pack 360 láser pro'] });
 // V2: lista com o upsell
 await S.registrarVenda({ event: 'purchase_approved', data: [venda('2', 'Generador 360', 'paid', 'upsell').data] });
 assert.equal(S.acesso('ANA@x.com').gerador, true);
@@ -42,3 +42,18 @@ assert.ok(S.ehVenda('purchase_approved') && S.ehVenda('refund') && S.ehVenda('')
 for (const ev of ['checkout_abandonment', 'purchase_refused', 'pix_gerado', 'boleto_gerado', 'pix_expirado', 'refund_requested', 'dispute_defense_requested']) assert.ok(!S.ehVenda(ev), ev);
 assert.equal(S.nomeEvento({ event: { custom_id: 'pix_gerado' } }), 'pix_gerado');
 
+
+// estilos do Generador: nome desconhecido cai no "tierno"; só o elegante é a faixa no fundo preto
+assert.equal(S.estiloValido('navidad'), 'navidad');
+assert.equal(S.estiloValido('constructor'), 'tierno');
+assert.equal(S.estiloValido(undefined), 'tierno');
+assert.ok(S.ESTILOS.elegante.includes('PURE BLACK') && !S.ESTILOS.tierno.includes('PURE BLACK'));
+console.log('ok: estilos');
+
+// personalizado: o texto do cliente entra limpo (sem aspas/quebras) e cortado em 200 letras
+assert.equal(S.estiloValido('personalizado'), 'personalizado');
+assert.equal(S.limparPedido(' taller "mecánico"\ncon <autos> '), 'taller mecánico con autos');
+assert.equal(S.limparPedido('x'.repeat(500)).length, 200);
+assert.ok(S.promptDe('personalizado', 'playa con palmeras').includes('"playa con palmeras"'));
+assert.equal(S.promptDe('navidad'), S.ESTILOS.navidad);
+console.log('ok: personalizado');

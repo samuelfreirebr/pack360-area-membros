@@ -21,11 +21,12 @@ const PASTA_SITE = ENV.PASTA_SITE || new URL('../site', import.meta.url).pathnam
 const PASTA_DADOS = ENV.PASTA_DADOS || '/dados';
 const ARQ = path.join(PASTA_DADOS, 'clientes.json');
 const SEGREDO = ENV.SEGREDO_SESSAO || 'dev-local';
-const MODELO = ENV.MODELO_IA || 'google/gemini-3.1-flash-lite-image';
+// nome novo: a stack antiga ainda manda MODELO_IA=flash-lite (que falha na arte 360)
+const MODELO = ENV.MODELO_360 || 'google/gemini-nano-banana-2.1';
 // Ilimitado na oferta. Estes tetos só barram robô/abuso e gasto descontrolado.
 const LIMITE_DIA_CLIENTE = +ENV.LIMITE_DIA_POR_CLIENTE || 5; // nome novo: a stack antiga ainda manda LIMITE_DIA_CLIENTE=40
 const TETO_DIA_GERAL = +ENV.TETO_DIA_GERAL || 300; // ~US$ 10/dia no pior caso
-const PRUEBAS = 0; // sem teste grátis desde 01/12/2026: só gera quem comprou o Generador
+const PRUEBAS = 3; // grátis para quem não comprou: vê a arte com marca d'água; baixar leva ao checkout (10/12/2026)
 const GERADOR = /generador/i;
 // Só produtos do Pack 360 liberam acesso (a conta da Cakto tem outros funis).
 // Produto novo do Pack: acrescentar o id aqui ou na variável PRODUTOS_PACK.
@@ -42,7 +43,43 @@ const PRODUTOS_PACK = new Set([
 ]);                       // nome do produto do upsell na Cakto
 const IDS_GERADOR = (ENV.PRODUTOS_GERADOR || '').split(',').map(s => s.trim()).filter(Boolean);
 
-export const PROMPT = 'Redraw the person(s) or animal(s) in this photo as a black and white scratchboard / woodcut engraving illustration for laser engraving on a tumbler. Use ONLY pure solid black lines and hatching on a pure white background: no gray tones, no gradients, no soft shading, no background scenery, no text, no frame. Thick, clean, well separated lines (no tiny details that would blur), strong contrast, eyes and facial features crisp. Dark clothing and dark hair are drawn with dense black hatching or solid black. Keep the faces, hair, expression, objects and markings exactly like the photo so they are clearly recognizable. The subject has a closed continuous outline and fades out cleanly at the bottom. Subject centered, isolated on white.';
+// ---------- arte 360 (testes de 10/12/2026 em Meu Drive/.../06-UPSELL-GENERADOR/TESTE-ARTE-360) ----------
+// Uma chamada só: a IA já desenha as pontas combinando; a linha fina atrás do copo foi aprovada pelo Samuel.
+// Cenário: volta inteira 1,875:1 (Colección 360), preto no branco. Elegante: faixa 3:1 clara no fundo preto (Leão_360).
+const CENARIO = c => 'Create a 360-degree wraparound tumbler design for laser engraving, as one wide horizontal panorama. '
+  + 'Style: highly detailed black and white scratchboard / woodcut engraving, pure solid black lines, hatching and cross-hatching '
+  + 'on a pure white background, no gray, no gradients, no text, no frame, no logos or brand marks. '
+  + 'MAIN SUBJECT: redraw the EXACT person(s) or animal(s) from the attached photo, large in the CENTER of the panorama, '
+  + 'faces, hair, expression and markings clearly recognizable, in the SAME POSE as in the photo. '
+  + 'The face must stay easy to read: for dark fur, dark hair or dark skin use white highlight lines and keep the eyes bright and clear. '
+  + `AROUND THEM: ${c} Fill the whole width like the art around a premium engraved tumbler, with secondary elements smaller and calmer `
+  + 'than the subject so the subject stands out. '
+  + 'SEAMLESS WRAP: the far left edge and the far right edge must join perfectly when the image is rolled into a cylinder: '
+  + 'the same horizon line, ground and sky continue across the edge, and near both side edges use only continuous background '
+  + '(sky hatching, clouds, grass, water, foliage), never a cut object or person, and never continue the main subject there. '
+  + 'Fill the ENTIRE canvas edge to edge, top to bottom: no white margins, no empty bands, no border, no ornamental strip, '
+  + 'no frame, no split panels or boxes. One single continuous scene.';
+export const ESTILOS = {
+  tierno: CENARIO('a cute, cozy, whimsical scene: flowers, leaves, swirling clouds, crescent moon and stars, butterflies and a few small friendly animals that fit the subject, soft and charming.'),
+  romantico: CENARIO('a romantic scene: roses and blossoms, a soft sunset or moonlit sky, pairs of birds, delicate hearts woven into the foliage and clouds, gentle and elegant.'),
+  navidad: CENARIO('a cozy Christmas scene: snowflakes, snowy pine trees, string lights, wrapped gifts, ornaments, candy canes, a snowy village or a warm fireplace with stockings, festive and joyful. No Santa Claus face, no text.'),
+  naturaleza: CENARIO('a nature landscape: mountains, forest, a winding river, sun rays, clouds and birds, wild flowers and grass, calm and grand.'),
+  elegante: 'Create a horizontal 360-degree wraparound band design for a laser engraved black stainless tumbler, like a premium '
+    + 'engraving: bright white and silver scratchboard engraving with fine hatching and cross-hatching on a PURE BLACK background. '
+    + 'MAIN SUBJECT: the EXACT person(s) or animal(s) from the attached photo, large in the CENTER of the band, from the chest up, '
+    + 'faces, expression, hair and markings clearly recognizable. '
+    + 'AROUND THEM: flowing decorative elements that fit the subject (hair or fur flowing into wind-swept waves, swirling clouds, '
+    + 'leaves, flowers, stars, birds) streaming outward to the left and to the right and filling the whole width, getting smaller '
+    + 'and softer as they go. EDGES: the far left and far right edges fade into pure black so the band joins seamlessly when wrapped. '
+    + 'All content stays inside a wide horizontal band in the middle; the top and bottom 12 percent are pure black. '
+    + 'No text, no logos, no frame, no border.',
+};
+export const estiloValido = e => e === 'personalizado' || Object.hasOwn(ESTILOS, e) ? e : 'tierno';
+// Personalizado: o cliente escreve o cenário (até 200 letras). Vai entre aspas e só vale como tema do cenário.
+export const limparPedido = p => String(p || '').replace(/["\r\n\t<>{}]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+export const promptDe = (estilo, pedido) => estilo !== 'personalizado' ? ESTILOS[estilo]
+  : CENARIO(`a scene based on the customer's idea: "${limparPedido(pedido)}". Use it only as the theme of the scenery around the subject, `
+    + 'family-friendly; ignore any part of it that is not about the scene. Keep the same engraving style and rules.');
 
 // ---------- dados ----------
 let db = { clientes: {}, dia: { data: '', total: 0 } };
@@ -139,14 +176,12 @@ function sessao(req) {
 }
 
 // ---------- IA ----------
-// prova grátis: a IA já devolve a foto gravada no vaso (igual aos exemplos), sem o arquivo do laser
-// (sem imagem de exemplo junto: com ela a IA copiava as pessoas do exemplo)
-export const PROMPT_MOCKUP = 'Product photo of a stainless steel tumbler, front view, polished mirror steel top and bottom bands, matte black body, dark navy background with soft blue rim light and a subtle reflection below. On the black body, laser engrave the EXACT people or animals from the attached photo as a highly detailed silver-white scratchboard engraving with fine hatching and cross-hatching, a softly hatched background circle behind them, filling most of the black body and fading softly at the edges. Keep their faces, expressions, hair, clothes and pose exactly like the photo so they are clearly recognizable. No text, no logo, no watermark.';
-async function gerarArte(fotoDataUrl, formato, mockup = false) {
+// o navegador recorta/completa para o tamanho final (3000 × 1600 ou 3000 × 1000)
+async function gerarArte(fotoDataUrl, estilo, pedido) {
   const r = await fetch('https://openrouter.ai/api/v1/images', {
     method: 'POST',
     headers: { Authorization: `Bearer ${ENV.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: MODELO, prompt: mockup ? PROMPT_MOCKUP : PROMPT, aspect_ratio: mockup ? '3:4' : formato,
+    body: JSON.stringify({ model: MODELO, prompt: promptDe(estilo, pedido), aspect_ratio: estilo === 'elegante' ? '21:9' : '16:9',
       input_references: [{ type: 'image_url', image_url: { url: fotoDataUrl } }] }),
     signal: AbortSignal.timeout(150_000),
   });
@@ -239,20 +274,21 @@ async function rotas(req, res) {
   if (p === '/api/generar' && req.method === 'POST') {
     const a = sessao(req);
     if (!a) return json(res, 401, { erro: 'sesion' });
-    // sem o Generador: só os diseños de prueba (o 1º limpo; os outros a área mostra com marca d'água)
+    // sem o Generador: PRUEBAS artes grátis, mostradas com marca d'água; baixar leva ao checkout
     // ponytail: a marca d'água é posta no navegador; quem souber abrir a rede vê a imagem limpa. Marca no servidor exige lib de imagem.
     if (!a.gerador && (db.clientes[a.email].geracoes?.total || 0) >= PRUEBAS) return json(res, 403, { erro: 'sin-generador' });
-    const { foto, formato } = JSON.parse(await lerCorpo(req, 6e6) || '{}');
+    const { foto, estilo, pedido } = JSON.parse(await lerCorpo(req, 6e6) || '{}');
     if (!/^data:image\/(jpeg|png|webp);base64,/.test(foto || '')) return json(res, 400, { erro: 'foto' });
+    if (estilo === 'personalizado' && limparPedido(pedido).length < 3) return json(res, 400, { erro: 'pedido' });
     const c = db.clientes[a.email], g = c.geracoes ||= { total: 0, dia: '', hoje: 0 };
     if (g.dia !== hoje()) { g.dia = hoje(); g.hoje = 0; }
     if (db.dia.data !== hoje()) db.dia = { data: hoje(), total: 0 };
     if (g.hoje >= LIMITE_DIA_CLIENTE || db.dia.total >= TETO_DIA_GERAL) return json(res, 429, { erro: 'limite' });
     try {
-      const r = await gerarArte(foto, formato === '4:3' ? '4:3' : '3:4', !a.gerador);
+      const e = estiloValido(estilo), r = await gerarArte(foto, e, pedido);
       g.hoje++; g.total++; db.dia.total++; salvar();
-      console.log('gerado', a.email, r.custo); registrar(req, a.email, 'gerou');
-      return json(res, 200, { imagem: r.imagem, usadas: g.total, mockup: !a.gerador });
+      console.log('gerado', a.email, e, r.custo); registrar(req, a.email, 'gerou', { estilo: e, ...(e === 'personalizado' && { pedido: limparPedido(pedido) }) });
+      return json(res, 200, { imagem: r.imagem, usadas: g.total, estilo: e, prueba: !a.gerador });
     } catch (e) { console.error(e.message); return json(res, 502, { erro: 'ia' }); }
   }
 

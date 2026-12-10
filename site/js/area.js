@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 56; // subir quando trocar imagem com o mesmo nome. Subir JUNTO os ?v= do index.html (cache de 1 ano)
+const VER = 59; // subir quando trocar imagem com o mesmo nome. Subir JUNTO os ?v= do index.html (cache de 1 ano)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -143,7 +143,8 @@ function cartaoExtra(x) {
 const precoDePor = (de, por, claro) => `<span class="preco${claro ? " preco--claro" : ""}">${de ? `<s class="preco__de">${de}</s>` : ""}<span class="preco__por">por solo <b>${por}</b></span></span>`;
 // Botão de compra: vai direto ao checkout; sem link ainda, avisa (não quebra).
 const btnComprar = (x, txt) => `<button class="btn btn-verde" data-desbloquear="${x.chave || "gerador"}"><span>${txt}</span><span class="btn__ico">${ico("coroa")}</span></button>`;
-const podeGerar = () => EU.gerador; // sem teste grátis: só quem comprou
+const gratisRestam = () => Math.max(0, (EU.pruebas || 0) - (EU.usadas || 0));
+const podeGerar = () => EU.gerador || gratisRestam() > 0; // quem não comprou: as pruebas grátis
 const valor = s => +String(s).replace(/[^\d,]/g, "").replace(",", ".") || 0;
 const usd = n => "US$ " + n.toFixed(2).replace(".", ",");
 
@@ -224,7 +225,7 @@ const ofertaGera = () => `<section class="oferta-escura oferta-gera"><div class=
     <span class="gera-hero__marca">${ico("coroa")}Generador 360 · IA</span>
     <h2>Tu cliente manda la foto. <em>En segundos</em> tienes el diseño.</h2>
     <p>Desbloquéalo y crea todos los diseños que quieras con las fotos de tus clientes.</p>
-    <ul class="beneficios">${[["gerador", "Ilimitado", "Todos los diseños que quieras"], ["arquivo", "PNG y SVG", "Listos para LightBurn"], ["raio", "En 15 segundos", "Desde el celular o la PC"], ["moeda", "Vende más", "Cobra más por cada vaso"]]
+    <ul class="beneficios">${[["gerador", "Ilimitado", "Todos los diseños que quieras"], ["arquivo", "Arte 360°", "PNG listo para LightBurn"], ["raio", "En 15 segundos", "Desde el celular o la PC"], ["moeda", "Vende más", "Cobra más por cada vaso"]]
       .map(([i, t, s]) => `<li><span class="beneficios__ico">${ico(i)}</span><span><b>${t}</b><small>${s}</small></span></li>`).join("")}</ul>
     <div class="oferta-gera__compra">${precoDePor(C.generador.precoDe, C.generador.preco, 1)}<div class="gera-hero__botoes">${btnComprar(C.generador, "¡Sí, quiero agregarlo!")}</div><small>${ico("escudo")}Pago único · 7 días de garantía</small></div></div>
     <div class="oferta-gera__vis">${galeria(260)}</div></section>`;
@@ -239,13 +240,13 @@ const TELAS = {
         <a class="numero numero--destaque" href="#disenos"><div class="numero__topo"><span class="numero__rotulo">Diseños 360°</span>${ico("disenos")}</div><div class="numero__valor">+600</div><div class="numero__apoio">en ${C.temas.length + C.pastas.length} temas listos para grabar</div></a>
         <a class="numero" href="#bonos"><div class="numero__topo"><span class="numero__rotulo">Bonos</span>${ico("bonos")}</div><div class="numero__valor">6<small>/6</small></div><div class="numero__apoio"><span class="chip chip--ok">${ico("ok")}Incluidos</span></div></a>
         <a class="numero" href="#extras"><div class="numero__topo"><span class="numero__rotulo">Extras</span>${ico("extras")}</div><div class="numero__valor">${tem}<small>/${C.extras.length}</small></div><div class="numero__apoio">${tem < C.extras.length ? `<span class="chip chip--falta">${ico("cadeado")}Faltan ${C.extras.length - tem}</span>` : '<span class="chip chip--ok">Completo</span>'}</div></a>
-        <a class="numero" href="#generador"><div class="numero__topo"><span class="numero__rotulo">Generador 360</span>${ico("gerador")}</div><div class="numero__valor">${EU.gerador ? "Activo" : "IA"}</div><div class="numero__apoio">${EU.gerador ? '<span class="chip chip--ok">Sin límite</span>' : `<span class="chip chip--azul">${ico("cadeado")}Desbloquear</span>`}</div></a>
+        <a class="numero" href="#generador"><div class="numero__topo"><span class="numero__rotulo">Generador 360</span>${ico("gerador")}</div><div class="numero__valor">${EU.gerador ? "Activo" : "IA"}</div><div class="numero__apoio">${EU.gerador ? '<span class="chip chip--ok">Sin límite</span>' : gratisRestam() ? `<span class="chip chip--azul">${gratisRestam()} gratis</span>` : `<span class="chip chip--azul">${ico("cadeado")}Desbloquear</span>`}</div></a>
       </div>
       <div class="inicio-pilha">
         <section class="caixa gera-home"><div>${galeria(260)}</div>
           <div class="gera-home__txt"><span class="slide__marca">${ico("gerador")}Generador 360</span><h2>Crea diseños con tu propia foto</h2>
           <p>Sube la foto de tu cliente y recibe el diseño listo para grabar en el vaso. Mira algunos ejemplos.</p>
-          ${EU.gerador ? btn("Crear un diseño", "#generador", "escuro", "gerador") : btnComprar(C.generador, "Desbloquear por " + C.generador.preco)}</div></section>
+          ${EU.gerador ? btn("Crear un diseño", "#generador", "escuro", "gerador") : gratisRestam() ? btn(`Probar gratis (${gratisRestam()} diseños)`, "#generador", "escuro", "gerador") : btnComprar(C.generador, "Desbloquear por " + C.generador.preco)}</div></section>
         <section class="temas-home"><div class="caixa__topo"><h2>Temas más pedidos</h2><a class="caixa__link" href="#disenos">Ver los ${C.temas.length + C.pastas.length} temas ${ico("dir")}</a></div>
           <div class="cartoes">${C.temas.slice(0, 4).map(cartaoTema).join("")}</div></section>
       </div>
@@ -296,7 +297,7 @@ const TELAS = {
           <p style="color:var(--muted);font-size:13.5px;margin-bottom:12px">Mira si el láser deja la marca más clara o más oscura que el material.</p>
           <div class="regra"><div style="background:var(--termo);color:#fff"><b>Más clara</b><span style="color:#b9c6da">Termo pintado, vidrio, pizarra. El láser quita la pintura y aparece el metal.</span></div>
             <div style="background:#f6efe3"><b>Más oscura</b><span style="color:var(--ink-2)">Madera, MDF, cuero, acero con láser de fibra.</span></div></div>
-          <p class="nota">En el Generador 360 recibes los dos archivos. No marques "Imagen negativa" en LightBurn.</p></section></div>${rodape()}`;
+          <p class="nota">El Generador 360 entrega un PNG 360° que da la vuelta completa al vaso. Haz una prueba antes de grabar la pieza del cliente.</p></section></div>${rodape()}`;
   },
 
   generador() {
@@ -312,33 +313,33 @@ const TELAS = {
 
     return (EU.gerador ? `<section class="gera-hero"><img class="gera-hero__img" src="img/carga-copo.webp?v=${VER}" alt="">
       <div class="gera-hero__txt"><span class="gera-hero__marca">${ico("coroa")}Generador 360 · IA</span><h1>Tu foto, grabada en un vaso</h1>
-        <p>Sube una foto y recibe el diseño listo para tu láser. Crea todos los que quieras.</p></div></section>` : ofertaGera())
-    + `    <div class="etapas" id="etapas"><div data-s="1"><i>1</i>Tu foto</div><hr><div data-s="2"><i>2</i>Genera</div><hr><div data-s="3"><i>3</i>${EU.gerador ? "Descarga" : "Míralo en el vaso"}</div></div>
+        <p>Sube una foto, elige el estilo y recibe el diseño 360° listo para tu láser. Crea todos los que quieras.</p></div></section>` : gratisBarra())
+    + `    <div class="etapas" id="etapas"><div data-s="1"><i>1</i>Tu foto</div><hr><div data-s="2"><i>2</i>Genera</div><hr><div data-s="3"><i>3</i>${EU.gerador ? "Descarga" : "Míralo"}</div></div>
       <div class="ferramenta" style="margin-top:14px">
         <section class="caixa"><div class="caixa__topo"><h2>Tu foto</h2></div>
           <label class="subir" id="subir" tabindex="0"><input type="file" accept="image/*" id="arquivo" hidden>${ico("subir")}
             <b>Sube o arrastra una foto</b><small>JPG o PNG · persona, pareja, familia o mascota</small></label>
           <div class="foto-sel" id="foto-sel" hidden><img id="foto-img" alt="Tu foto"><button id="btn-trocar">Cambiar</button></div>
+          <div class="estilos" role="radiogroup" aria-label="Estilo del diseño"><b>Elige el estilo</b>
+            ${ESTILOS.map(([k, n, d]) => `<button role="radio" data-estilo="${k}" aria-checked="${k === estilo}">${k === "personalizado" ? "" : `<img src="img/estilo-${k}.webp?v=${VER}" alt="" loading="lazy">`}<span><b>${n}</b><small>${d}</small></span></button>`).join("")}
+            <label class="pedido" id="pedido-box" ${estilo === "personalizado" ? "" : "hidden"}><span>¿Qué escenario quieres alrededor de la foto?</span>
+              <textarea id="pedido" maxlength="200" rows="3" placeholder="Ej.: un taller mecánico con herramientas y autos clásicos">${esc(pedido)}</textarea></label></div>
           <button class="btn btn-escuro btn-bloco" id="btn-gerar" style="margin-top:12px" disabled><span>Generar diseño</span><span class="btn__ico">${ico("gerador")}</span></button>
           <div class="dicas">
             <div class="sim">${ico("ok")}Buena luz y la cara bien visible</div><div class="sim">${ico("ok")}La foto original del celular</div>
             <div class="nao">${ico("x")}Fotos borrosas, oscuras o muy lejos</div><div class="nao">${ico("x")}Capturas de pantalla o con filtros</div></div></section>
         <section class="caixa painel-res"><div class="caixa__topo"><h2>Tu diseño</h2><small id="res-info"></small></div>
-          <div class="estado-vazio" id="vazio"><div class="so-pc dupla">${[0, 1].map(k => antesDepois(EXEMPLOS[k][1], EXEMPLOS[k][2], 300)).join("")}</div><div class="so-cel">${galeria(250)}</div>
-            <p><b>Así quedará tu foto.</b><br>Tu diseño aparece aquí en unos 15 segundos.</p></div>
+          <div class="estado-vazio" id="vazio"><p><b>Tu diseño 360° aparece aquí.</b><br>Sube la foto, elige el estilo y toca "Generar diseño".</p></div>
           <div class="carregando" id="carregando" hidden>${anel(150)}
             <h3>Tu diseño se está creando,<br>espera unos segundos</h3><p class="sub-ia" id="etapa-txt"></p>
             <ol class="etapas-ia" id="etapas-ia">${ETAPAS.map(t => `<li>${t}</li>`).join("")}</ol><div class="pontos"><i></i><i></i><i></i></div></div>
           <div class="erro" id="erro-gen" role="alert" hidden></div>
           <div id="resultado" hidden>
-            <div class="mockup" id="mockup" hidden><img id="img-mockup" alt="Tu foto grabada en el vaso"><p><b>Así queda tu foto grabada en el vaso.</b></p></div>
-            <div class="resultado">
-              <figure><canvas id="c-normal" class="blanco"></canvas><figcaption><b>Madera, cuero o acero</b><br><span>el láser oscurece</span></figcaption></figure>
-              <figure><canvas id="c-negativo" class="oscuro"></canvas><figcaption><b>Termo pintado, vidrio o pizarra</b><br><span>el láser aclara</span></figcaption></figure>
-            </div>
+            <div class="res360"><figure class="mock360"><div class="copo3d" id="copo3d" aria-label="Tu diseño en un vaso girando en 3D"></div><figcaption>Así queda en el vaso · arrastra para girar</figcaption></figure>
+              <figure class="arte360"><canvas id="c-arte"></canvas><figcaption>Diseño 360°: da la vuelta completa al vaso</figcaption></figure></div>
             <div class="descargas" id="descargas"></div>
             <button class="btn btn-vazado btn-bloco" id="btn-outra" style="margin-top:8px"><span>Otra versión de la misma foto</span><span class="btn__ico">${ico("refazer")}</span></button>
-            <p class="nota">Abre el archivo en LightBurn, ajusta el tamaño y graba. <b>No marques "Imagen negativa"</b>: el de termo pintado ya viene invertido. Haz una prueba antes de grabar la pieza del cliente.</p>
+            <p class="nota">Abre el PNG en LightBurn, ajusta el ancho a la vuelta de tu vaso y graba. Haz una prueba antes de grabar la pieza del cliente.</p>
           </div></section>
       </div>
       <section class="caixa" id="hist-box" hidden><div class="caixa__topo"><h2>Creados hoy</h2><small>Se borran al cerrar la página: descarga los que te gusten.</small></div><div class="historial" id="historial"></div></section>
@@ -458,8 +459,20 @@ document.addEventListener("touchend", e => {
 }, { passive: false });
 
 /* ---------- Generador ---------- */
-const ETAPAS = ["Analizando tu foto", "Dibujando las líneas del grabado", "Quitando el fondo", "Preparando tus archivos para el láser"];
-let foto = null, formato = "3:4", res = null, gerando = false, tracer = null, timerEtapas = null;
+const ETAPAS = ["Analizando tu foto", "Dibujando el escenario 360°", "Cerrando la vuelta del vaso", "Preparando tu archivo para el láser"];
+// [chave, nome, descrição]. Os textos que vão para a IA ficam no servidor (ESTILOS em servidor.js).
+const ESTILOS = [["tierno", "Tierno", "Flores, luna y estrellas"], ["romantico", "Romántico", "Rosas, corazones y pájaros"],
+  ["navidad", "Navidad", "Nieve, pinos y regalos"], ["naturaleza", "Naturaleza", "Montañas, bosque y río"], ["elegante", "Elegante", "Franja sobre fondo negro"],
+  ["personalizado", "Personalizado", "Escribe tu idea y la IA crea el escenario"]];
+// tamanho final do PNG: cenário = volta inteira (Colección 360); elegante = faixa 3:1 (Leão_360)
+const FINAL = { elegante: [3000, 1000], outro: [3000, 1600] };
+let foto = null, estilo = "tierno", pedido = "", res = null, gerando = false, timerEtapas = null;
+// barra das pruebas grátis (quem ainda não comprou)
+const gratisBarra = () => { const n = EU.pruebas || 0, u = Math.min(n, EU.usadas || 0);
+  return `<section class="pruebas" id="gratis"><div class="pruebas__topo"><span class="gera-hero__marca">${ico("coroa")}Generador 360 · Prueba gratis</span>
+    <b>${n - u > 0 ? `Te quedan ${n - u} de ${n} diseños gratis` : "Usaste tus diseños gratis"}</b></div>
+    <div class="pruebas__barra" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${u}">${Array.from({ length: n }, (_, k) => `<i${k < u ? ' class="usada"' : ""}></i>`).join("")}</div>
+    <p>Ves el diseño completo. Para descargar el PNG, desbloquea el Generador 360 por <b>${C.generador.preco}</b>.</p></section>`; };
 const historico = [];
 const nomeBase = () => "pack360-diseno-" + new Date().toISOString().slice(0, 16).replace(/\D/g, "");
 
@@ -473,6 +486,11 @@ function ligarGerador() {
   $("#btn-trocar").onclick = () => inp.click();
   $("#btn-gerar").onclick = gerar;
   $("#btn-outra").onclick = gerar;
+  $$("[data-estilo]").forEach(b => b.onclick = () => {
+    estilo = b.dataset.estilo; $$("[data-estilo]").forEach(x => x.setAttribute("aria-checked", x === b));
+    $("#pedido-box").hidden = estilo !== "personalizado"; if (estilo === "personalizado") $("#pedido").focus();
+  });
+  $("#pedido").oninput = e => { pedido = e.target.value; };
   if (foto) mostrarFoto();
   if (res) mostrarResultado();
   if (gerando) { estado("carregando"); etapa(2); }
@@ -498,7 +516,7 @@ function carregarFoto(f) {
     const k = Math.min(1, 1024 / Math.max(img.width, img.height));
     const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    foto = c.toDataURL("image/jpeg", 0.88); formato = img.width > img.height * 1.15 ? "4:3" : "3:4";
+    foto = c.toDataURL("image/jpeg", 0.88);
     URL.revokeObjectURL(url); mostrarFoto();
   };
   img.onerror = () => { URL.revokeObjectURL(url); mostrarErro("No pudimos abrir esta foto. Prueba con una imagen JPG o PNG (en iPhone, compártela como JPG)."); };
@@ -507,6 +525,7 @@ function carregarFoto(f) {
 function estado(q) { $("#vazio").hidden = q !== "vazio"; $("#carregando").hidden = q !== "carregando"; $("#resultado").hidden = q !== "resultado"; }
 async function gerar() {
   if (!foto || gerando) return;
+  if (estilo === "personalizado" && pedido.trim().length < 3) { $("#pedido-box").hidden = false; $("#pedido").focus(); return mostrarErro("Escribe qué escenario quieres alrededor de la foto."); }
   gerando = true; $("#erro-gen").hidden = true; estado("carregando");
   const botoes = ["#btn-gerar", "#btn-outra", "#btn-trocar"];
   botoes.forEach(b => $(b) && ($(b).disabled = true));
@@ -515,19 +534,18 @@ async function gerar() {
   if (innerWidth < 900) $("#carregando").scrollIntoView({ behavior: "smooth", block: "center" });
   let erro = null;
   try {
-    const { st, j } = await api("/api/generar", { foto, formato });
+    const { st, j } = await api("/api/generar", { foto, estilo, pedido });
     clearInterval(timerEtapas);
     if (st === 200) {
       etapa(3); await new Promise(r => setTimeout(r, 60));
-      // prova grátis: a IA já devolve a foto gravada no vaso; quem comprou recebe a arte para o laser
-      const r = j.mockup ? { mockup: j.imagem, miniatura: j.imagem } : await processar(j.imagem);
+      const r = await processar(j.imagem, j.estilo, j.prueba);
       EU.usadas = j.usadas ?? EU.usadas + 1;
-      atualizarPilula();
+      atualizarPilula(); if ($("#gratis")) $("#gratis").outerHTML = gratisBarra();
       etapa(4); await new Promise(r => setTimeout(r, 450));
       historico.unshift(r); if (historico.length > 12) historico.pop();
       res = r;
     } else erro = {
-      401: "Tu sesión terminó. Sal y vuelve a entrar con tu correo.", 403: "Desbloquea el Generador 360 para crear todos los diseños que quieras.",
+      400: "Revisa la foto y, si elegiste Personalizado, escribe tu idea.", 401: "Tu sesión terminó. Sal y vuelve a entrar con tu correo.", 403: "Usaste tus diseños gratis. Desbloquea el Generador 360 para crear y descargar todos los que quieras.",
       413: "La foto es muy pesada. Prueba con otra.", 429: "Llegaste al máximo de diseños por hoy. Vuelve mañana para seguir creando.",
     }[st] || "No pudimos crear el diseño ahora. Intenta de nuevo en unos minutos (este intento no cuenta).";
   } catch { erro = "Se perdió la conexión. Revisa tu internet e intenta de nuevo."; }
@@ -539,27 +557,89 @@ async function gerar() {
   mostrarResultado(); desenharHistorico();
   if (innerWidth < 900) $("#resultado").scrollIntoView({ behavior: "smooth", block: "start" });
 }
-async function processar(dataUrl) {
+// Arte da IA -> PNG final. Cenário: recorta o meio até 1,875:1. Elegante: completa as laterais com preto até 3:1 (nunca corta).
+async function processar(dataUrl, est, prueba) {
   const img = new Image(); img.src = dataUrl; await img.decode();
-  const w = img.naturalWidth, h = img.naturalHeight, c = document.createElement("canvas");
-  c.width = w; c.height = h; const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0);
-  const m = Laser.mascaras(ctx.getImageData(0, 0, w, h).data, w, h);
-  const t = document.createElement("canvas"); t.width = 128; t.height = Math.round(128 * h / w); t.getContext("2d").drawImage(img, 0, 0, t.width, t.height);
-  return { w, h, miniatura: t.toDataURL("image/jpeg", .7), mask: { normal: m.linhas, negativo: m.negativo },
-    png: { normal: pintar(m.linhas, w, h), negativo: pintar(m.negativo, w, h) }, svg: {} };
+  const [W, H] = FINAL[est] || FINAL.outro, iw = img.naturalWidth, ih = img.naturalHeight;
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const ctx = c.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  const k = est === "elegante" ? H / ih : Math.max(W / iw, H / ih);
+  ctx.fillStyle = est === "elegante" ? "#000" : "#fff"; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(img, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k);
+  const t = document.createElement("canvas"); t.width = 128; t.height = Math.round(128 * H / W); t.getContext("2d").drawImage(c, 0, 0, t.width, t.height);
+  return { w: W, h: H, png: c, prueba, estilo: est, miniatura: t.toDataURL("image/jpeg", .7) };
 }
-function pintar(mask, w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").putImageData(new ImageData(Laser.rgbaDe(mask), w, h), 0, 0); return c; }
-function vista(sel, mask, w, h, [r, g, b]) {
-  const c = $(sel); c.width = w; c.height = h; const d = new ImageData(w, h);
-  for (let i = 0; i < mask.length; i++) if (mask[i]) { const p = i * 4; d.data[p] = r; d.data[p + 1] = g; d.data[p + 2] = b; d.data[p + 3] = 255; }
-  c.getContext("2d").putImageData(d, 0, 0);
+// prueba grátis: a tela mostra a arte com marca d'água; o PNG limpo só depois da compra
+function vistaArte() {
+  const c = $("#c-arte"); c.width = res.w; c.height = res.h; const ctx = c.getContext("2d");
+  ctx.drawImage(res.png, 0, 0);
+  if (!res.prueba) return;
+  ctx.save(); ctx.translate(res.w / 2, res.h / 2); ctx.rotate(-0.35);
+  // branco com contorno preto: aparece no desenho preto e branco e no fundo preto do elegante
+  ctx.font = `900 ${Math.round(res.h / 9)}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.lineJoin = "round"; ctx.lineWidth = res.h / 90; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.fillStyle = "rgba(255,255,255,.75)";
+  const T = "PRUEBA · PACK 360", passo = ctx.measureText(T).width * 1.35;
+  for (let y = -res.h, k = 0; y <= res.h; y += res.h / 2.6, k++)
+    for (let x = -res.w + (k % 2) * passo / 2; x <= res.w; x += passo) { ctx.strokeText(T, x, y); ctx.fillText(T, x, y); }
+  ctx.restore();
+}
+// Copo 3D girando (o mesmo copo 473 ml do site de vendas: Three.js r128 + RoomEnvironment, carregados só quando a arte aparece).
+// A arte vira a textura: claro = aço (o laser tira a tinta), escuro = tinta preta. Dá a volta inteira; a emenda fica atrás.
+// A arte mantém a proporção: largura = volta do copo; o que passa da altura do corpo é cortado (igual no copo de verdade).
+const TRES = ["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"];
+const COPO3D = { rTopo: .985, rBase: .82, altura: 2.3, giro: .008 }; // medidas do corpo (iguais às do site) e velocidade
+let copo3d = null;
+const carregarScript = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+async function vistaCopo3d() {
+  const box = $("#copo3d"); if (!box) return;
+  try { if (!window.THREE) await carregarScript(TRES[0]); if (!THREE.RoomEnvironment) await carregarScript(TRES[1]); }
+  catch { box.closest("figure").hidden = true; return; }
+  if (!copo3d || !box.contains(copo3d.canvas)) copo3d = montarCopo3d(box);
+  if (!copo3d) { box.closest("figure").hidden = true; return; }
+  copo3d.arte(res.png);
+}
+function montarCopo3d(box) {
+  let R; try { R = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { return null; }
+  R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+  box.append(R.domElement);
+  const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(R);
+  scene.environment = pm.fromScene(new THREE.RoomEnvironment(), .04).texture;
+  const cam = new THREE.PerspectiveCamera(28, 1, .1, 60);
+  const luz = (cor, i, x, y, z) => { const l = new THREE.DirectionalLight(cor, i); l.position.set(x, y, z); scene.add(l); };
+  luz(0xffffff, 1.2, 3, 4, 6); luz(0x1fa2ff, 1.6, -5, 1.5, -3); luz(0x1fa2ff, .9, 5, 0, -2);
+  const seg = 128, TAU = Math.PI * 2, { rTopo, rBase, altura } = COPO3D;
+  const aco = new THREE.MeshStandardMaterial({ color: 0x9aa1aa, metalness: 1, roughness: .16, envMapIntensity: .95 });
+  const tampa = new THREE.MeshStandardMaterial({ color: 0x101216, metalness: .2, roughness: .35 });
+  const corpo = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: .72, envMapIntensity: .3 });
+  const g = new THREE.Group(), add = (geo, mat, y) => { const o = new THREE.Mesh(geo, mat); o.position.y = y; g.add(o); return o; };
+  add(new THREE.CylinderGeometry(rTopo, rBase, altura, seg, 1, true, -Math.PI, TAU), corpo, 0); // -π: o meio da arte fica de frente
+  add(new THREE.CylinderGeometry(rBase, .8, .34, seg), aco, -1.32); add(new THREE.CylinderGeometry(1.0, rTopo, .3, seg), aco, 1.3);
+  add(new THREE.CylinderGeometry(.99, 1.0, .1, seg), tampa, 1.5); add(new THREE.CylinderGeometry(.18, .18, .03, 40), aco, 1.56).position.z = .6;
+  scene.add(g);
+  const tam = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h;
+    cam.position.set(0, .15, Math.max(7.4, 2.6 / (2 * Math.tan(14 * Math.PI / 180) * cam.aspect))); cam.lookAt(0, .05, 0); cam.updateProjectionMatrix(); };
+  new ResizeObserver(tam).observe(box); tam();
+  let arrasto = false, lx = 0, visivel = true, vel = COPO3D.giro;
+  box.addEventListener("pointerdown", e => { arrasto = true; lx = e.clientX; box.setPointerCapture(e.pointerId); });
+  box.addEventListener("pointermove", e => { if (!arrasto) return; g.rotation.y += (e.clientX - lx) * .012; lx = e.clientX; });
+  const solta = () => { arrasto = false; }; box.addEventListener("pointerup", solta); box.addEventListener("pointercancel", solta);
+  new IntersectionObserver(([e]) => visivel = e.isIntersecting).observe(box);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) vel = 0;
+  const loop = () => { if (!box.isConnected) return R.dispose(); requestAnimationFrame(loop); if (!visivel) return;
+    if (!arrasto) g.rotation.y += vel; R.render(scene, cam); };
+  loop();
+  // textura na proporção da volta do copo; a arte ocupa a largura toda e fica centralizada na altura
+  const volta = Math.PI * (rTopo + rBase), tw = 2048, th = Math.round(tw * altura / volta);
+  return { canvas: R.domElement, arte(fonte) {
+    const c = document.createElement("canvas"); c.width = tw; c.height = th; const x = c.getContext("2d");
+    x.fillStyle = "#000"; x.fillRect(0, 0, tw, th); const h = tw * fonte.height / fonte.width; x.drawImage(fonte, 0, (th - h) / 2, tw, h);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = R.capabilities.getMaxAnisotropy();
+    corpo.map?.dispose(); corpo.map = t; corpo.metalnessMap = t; corpo.needsUpdate = true; g.rotation.y = 0;
+  } };
 }
 function mostrarResultado() {
-  $(".resultado").hidden = res.mockup; $("#mockup").hidden = !res.mockup;
-  if (res.mockup) $("#img-mockup").src = res.mockup;
-  else { vista("#c-normal", res.mask.normal, res.w, res.h, [0, 0, 0]); vista("#c-negativo", res.mask.negativo, res.w, res.h, [205, 208, 212]); }
-  desenharDescargas();
-  estado("resultado"); $("#btn-outra").disabled = !foto; $("#res-info").textContent = res.mockup ? "" : `${res.w} × ${res.h} px`;
+  vistaArte(); vistaCopo3d(); desenharDescargas();
+  estado("resultado"); $("#btn-outra").disabled = !foto; $("#res-info").textContent = `${res.w} × ${res.h} px`;
   if (!podeGerar()) { $("#btn-outra").removeAttribute("disabled"); $("#btn-outra").dataset.desbloquear = "gerador"; $("#btn-outra").querySelector("span").textContent = "Crear más diseños"; }
   passos();
 }
@@ -570,33 +650,21 @@ function desenharHistorico() {
   $$("#historial button").forEach(b => b.onclick = () => { res = historico[+b.dataset.k]; mostrarResultado(); desenharHistorico(); });
 }
 function desenharDescargas() {
-  const b = (q, txt, tipo) => `<button class="btn btn-${tipo}" data-baixar="${q}"><span>${txt}</span><span class="btn__ico">${ico("baixar")}</span></button>`;
-  $("#descargas").innerHTML = res.mockup
-    ? `<button class="btn btn-verde" data-desbloquear="gerador" style="grid-column:1/-1"><span>Quiero el archivo · ${C.generador.preco}</span><span class="btn__ico">${ico("coroa")}</span></button>
-       <p class="nota" style="grid-column:1/-1;margin:0;text-align:center">Generador 360: diseños ilimitados en PNG y SVG, pago único.</p>`
-    : b("normal-png", "PNG madera / acero", "verde") + b("negativo-png", "PNG termo pintado", "verde") + b("normal-svg", "SVG madera / acero", "vazado") + b("negativo-svg", "SVG termo pintado", "vazado");
+  // prueba: o mesmo botão de baixar leva direto ao checkout do Generador
+  $("#descargas").innerHTML = res.prueba
+    ? `<button class="btn btn-verde" data-desbloquear="gerador" style="grid-column:1/-1"><span>Descargar PNG 360°</span><span class="btn__ico">${ico("baixar")}</span></button>`
+    : `<button class="btn btn-verde" data-baixar="png" style="grid-column:1/-1"><span>Descargar PNG 360°</span><span class="btn__ico">${ico("baixar")}</span></button>`;
   $$("#descargas [data-baixar]").forEach(x => x.onclick = () => baixar(x));
 }
 async function baixar(b) {
-  if (!res || b.disabled) return;
-  const [qual, tipo] = b.dataset.baixar.split("-");
-  const nome = `${nomeBase()}-${qual === "normal" ? "madera-acero" : "termo-pintado"}.${tipo}`;
-  const rot = b.querySelector("span"), txt = rot.textContent;
+  if (!res || res.prueba || b.disabled) return;
+  const nome = `${nomeBase()}-360-${res.estilo}.png`;
   try {
-    let blob;
-    if (tipo === "png") blob = await new Promise(ok => res.png[qual].toBlob(ok, "image/png"));
-    else {
-      b.disabled = true; rot.textContent = "Preparando…";
-      if (!tracer) { await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "js/imagetracer.js"; s.onload = ok; s.onerror = no; document.head.append(s); }); tracer = window.ImageTracer; }
-      await new Promise(r => setTimeout(r, 30));
-      res.svg[qual] ||= Laser.svgDe(res.mask[qual], res.w, res.h, tracer);
-      blob = new Blob([res.svg[qual]], { type: "image/svg+xml" });
-    }
+    const blob = await new Promise(ok => res.png.toBlob(ok, "image/png"));
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     res.baixou = true; passos();
   } catch { mostrarErro("No pudimos preparar el archivo. Intenta de nuevo."); }
-  finally { b.disabled = false; rot.textContent = txt; }
 }
 
 /* ---------- início ---------- */

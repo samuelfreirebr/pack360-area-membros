@@ -793,3 +793,41 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 }
 #descargas .btn { max-width: 100%; min-width: 0; }
 #descargas .btn span:first-child { white-space: normal; }
+
+/* ---------- Generador 360: estilos, pruebas grátis e arte 360 (10/12/2026) ---------- */
+.estilos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.estilos > b { grid-column: 1 / -1; font-size: var(--t-small); }
+.estilos button { display: flex; flex-direction: column; text-align: left; border-radius: var(--raio); overflow: hidden; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--d-fast); }
+.estilos button:hover { box-shadow: inset 0 0 0 1px var(--ink-2); }
+.estilos button[aria-checked=true] { box-shadow: inset 0 0 0 2px var(--brand); }
+.estilos img { width: 100%; aspect-ratio: 15 / 8; object-fit: cover; display: block; }
+.estilos span { display: flex; flex-direction: column; padding: 7px 9px 8px; line-height: 1.25; }
+.estilos span b { font-size: 13px; }
+.estilos span small { font-size: 11.5px; color: var(--muted); }
+.estilos [data-estilo=elegante], .estilos [data-estilo=personalizado] { grid-column: 1 / -1; }
+.estilos [data-estilo=elegante] img { aspect-ratio: 3 / 1; }
+.estilos [data-estilo=personalizado] { box-shadow: inset 0 0 0 1px var(--line-2); background: var(--bg-2); }
+.estilos [data-estilo=personalizado][aria-checked=true] { box-shadow: inset 0 0 0 2px var(--brand); }
+
+.pruebas { padding: 18px 20px; border-radius: 14px; background: var(--noite); color: #fff; }
+.pruebas__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; }
+.pruebas__topo b { font-size: 1.05rem; }
+.pruebas__barra { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 12px 0 10px; }
+.pruebas__barra i { height: 8px; border-radius: 8px; background: var(--brand); }
+.pruebas__barra i.usada { background: #2a3a55; }
+.pruebas p { font-size: var(--t-small); color: #c9d5e8; }
+.pruebas p b { color: #fff; }
+
+.arte360 { border-radius: var(--raio); overflow: hidden; border: 1px solid var(--line); background: #fff; }
+.arte360 canvas { width: 100%; height: auto; display: block; }
+.arte360 figcaption { font-size: 12.5px; padding: 8px 10px; border-top: 1px solid var(--line); color: var(--muted); }
+.pedido { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; font-size: var(--t-small); font-weight: 600; }
+.pedido textarea { font: inherit; font-weight: 400; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--raio); resize: vertical; }
+.pedido textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.res360 { display: flex; flex-direction: column; gap: 12px; }
+.res360 .mock360 { width: min(100%, 380px); margin: 0 auto; }
+.mock360 { border-radius: var(--raio); overflow: hidden; background: radial-gradient(120% 80% at 50% 35%, #12305a, #070f1d 70%); }
+.copo3d { aspect-ratio: 3 / 4; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.copo3d:active { cursor: grabbing; }
+.copo3d canvas { display: block; width: 100% !important; height: 100% !important; }
+.mock360 figcaption { font-size: 12.5px; padding: 8px 10px; color: #c9d5e8; text-align: center; }
