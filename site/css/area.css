@@ -831,3 +831,15 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 .copo3d:active { cursor: grabbing; }
 .copo3d canvas { display: block; width: 100% !important; height: 100% !important; }
 .mock360 figcaption { font-size: 12.5px; padding: 8px 10px; color: #c9d5e8; text-align: center; }
+/* sem arte ainda: some o painel do resultado; foto e estilos usam a largura toda (10/12/2026) */
+.ferramenta.vazia { grid-template-columns: minmax(0, 1fr); }
+.ferramenta.vazia .painel-res { display: none; }
+@media (min-width: 900px) {
+  .ferramenta.vazia > .caixa:first-child { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+  .ferramenta.vazia > .caixa:first-child > * { grid-column: 1; }
+  .ferramenta.vazia > .caixa:first-child > .estilos { grid-column: 2; grid-row: 1 / span 6; margin-top: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ferramenta.vazia .estilos [data-estilo=elegante], .ferramenta.vazia .estilos [data-estilo=personalizado] { grid-column: auto; }
+  .ferramenta.vazia .estilos [data-estilo=elegante] img { aspect-ratio: 15 / 8; }
+  .ferramenta.vazia .estilos [data-estilo=personalizado] { justify-content: center; }
+  .ferramenta.vazia .estilos .pedido { grid-column: 1 / -1; }
+}

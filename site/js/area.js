@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 59; // subir quando trocar imagem com o mesmo nome. Subir JUNTO os ?v= do index.html (cache de 1 ano)
+const VER = 60; // subir quando trocar imagem com o mesmo nome. Subir JUNTO os ?v= do index.html (cache de 1 ano)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -58,7 +58,7 @@ const ROTAS = {
 function montarCasca() {
   const item = r => {
     const [nome, i] = ROTAS[r];
-    const selo = r === "generador" ? (EU.gerador ? '<span class="selo-menu selo-menu--novo">IA</span>' : `<span class="selo-menu">${ico("cadeado")}</span>`)
+    const selo = r === "generador" ? (EU.gerador ? '<span class="selo-menu selo-menu--novo">IA</span>' : gratisRestam() ? '<span class="selo-menu selo-menu--novo">Gratis</span>' : `<span class="selo-menu">${ico("cadeado")}</span>`)
       : r === "bonos" ? '<span class="selo-menu">6</span>'
       : r === "extras" ? `<span class="selo-menu">${extrasTem().length}/${C.extras.length}</span>` : "";
     return `<a class="menu__item" href="#${r}" data-rota="${r}">${ico(i)}<span>${nome}</span>${selo}</a>`;
@@ -66,7 +66,7 @@ function montarCasca() {
   $("#nav").innerHTML = `<div><div class="menu__titulo">Mi pack</div>${["inicio", "disenos", "generador"].map(item).join("")}</div>
     <div><div class="menu__titulo">Contenido</div>${["bonos", "extras"].map(item).join("")}</div>
     <div><div class="menu__titulo">Ayuda</div>${item("ayuda")}<a class="menu__item" href="${C.suporte.link}" ${EXT}>${ico("whats")}<span>Soporte WhatsApp</span></a></div>`;
-  $("#menu-criar").innerHTML = `${ico(EU.gerador ? "gerador" : "cadeado")}<span>${EU.gerador ? "Crear diseño con IA" : "Desbloquear Generador"}</span>`;
+  atualizarMenuCriar();
   const aba = (r, centro) => {
     const [nome, i] = ROTAS[r]; const curto = { generador: "Generador", extras: "Extras" }[r] || nome;
     return `<a href="#${r}" data-rota="${r}"${centro ? ' class="destaque"' : ""}>${ico(i)}<span>${curto}</span></a>`;
@@ -163,10 +163,15 @@ document.addEventListener("click", e => {
 
 /* ---------- pílula do topo: muda conforme o que o cliente tem ---------- */
 function atualizarPilula() {
-  const p = $("#pilula");
-  p.hidden = EU.gerador; if (EU.gerador) return;
-  p.innerHTML = `<img src="img/mini-ejemplo2-vaso.webp?v=${VER}" alt=""><span class="pilula__bola">${ico("gerador")}</span><span class="pilula__txt"><small>${ico("coroa")}Generador 360 · IA</small><b>Crea diseños con tu propia foto</b></span><span class="pilula__cta">Desbloquear${ico("dir")}</span>`;
-  p.href = "#"; p.dataset.desbloquear = "gerador";
+  const p = $("#pilula"), gratis = gratisRestam();
+  p.hidden = EU.gerador; atualizarMenuCriar(); if (EU.gerador) return;
+  p.innerHTML = `<img src="img/mini-ejemplo2-vaso.webp?v=${VER}" alt=""><span class="pilula__bola">${ico("gerador")}</span><span class="pilula__txt"><small>${ico("coroa")}Generador 360 · IA</small><b>${gratis ? "Crea tu diseño 360° gratis" : "Crea diseños con tu propia foto"}</b></span><span class="pilula__cta">${gratis ? "Probar gratis" : "Desbloquear"}${ico("dir")}</span>`;
+  if (gratis) { p.href = "#generador"; delete p.dataset.desbloquear; } else { p.href = "#"; p.dataset.desbloquear = "gerador"; }
+}
+// botão do menu: quem comprou cria; quem tem grátis testa; quem usou tudo desbloqueia (vai para a tela do Generador, que mostra a oferta)
+function atualizarMenuCriar() {
+  const m = $("#menu-criar"); if (!m) return;
+  m.innerHTML = `${ico(EU.gerador || gratisRestam() ? "gerador" : "cadeado")}<span>${EU.gerador ? "Crear diseño con IA" : gratisRestam() ? "Prueba gratis" : "Desbloquear Generador"}</span>`;
 }
 
 const calculadora = () => `<div class="calc-mock" aria-hidden="true"><div class="calc-mock__topo">${ico("raio")}¿Cuánto cobrar?</div>
@@ -315,7 +320,7 @@ const TELAS = {
       <div class="gera-hero__txt"><span class="gera-hero__marca">${ico("coroa")}Generador 360 · IA</span><h1>Tu foto, grabada en un vaso</h1>
         <p>Sube una foto, elige el estilo y recibe el diseño 360° listo para tu láser. Crea todos los que quieras.</p></div></section>` : gratisBarra())
     + `    <div class="etapas" id="etapas"><div data-s="1"><i>1</i>Tu foto</div><hr><div data-s="2"><i>2</i>Genera</div><hr><div data-s="3"><i>3</i>${EU.gerador ? "Descarga" : "Míralo"}</div></div>
-      <div class="ferramenta" style="margin-top:14px">
+      <div class="ferramenta${res || gerando ? "" : " vazia"}" id="ferramenta" style="margin-top:14px">
         <section class="caixa"><div class="caixa__topo"><h2>Tu foto</h2></div>
           <label class="subir" id="subir" tabindex="0"><input type="file" accept="image/*" id="arquivo" hidden>${ico("subir")}
             <b>Sube o arrastra una foto</b><small>JPG o PNG · persona, pareja, familia o mascota</small></label>
@@ -472,7 +477,7 @@ const gratisBarra = () => { const n = EU.pruebas || 0, u = Math.min(n, EU.usadas
   return `<section class="pruebas" id="gratis"><div class="pruebas__topo"><span class="gera-hero__marca">${ico("coroa")}Generador 360 · Prueba gratis</span>
     <b>${n - u > 0 ? `Te quedan ${n - u} de ${n} diseños gratis` : "Usaste tus diseños gratis"}</b></div>
     <div class="pruebas__barra" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${u}">${Array.from({ length: n }, (_, k) => `<i${k < u ? ' class="usada"' : ""}></i>`).join("")}</div>
-    <p>Ves el diseño completo. Para descargar el PNG, desbloquea el Generador 360 por <b>${C.generador.preco}</b>.</p></section>`; };
+    <p>Crea tu diseño gratis y míralo girando en el vaso. Si te gusta, lo desbloqueas y descargas el PNG listo para tu láser, <b>con diseños ilimitados</b>.</p></section>`; };
 const historico = [];
 const nomeBase = () => "pack360-diseno-" + new Date().toISOString().slice(0, 16).replace(/\D/g, "");
 
@@ -522,7 +527,7 @@ function carregarFoto(f) {
   img.onerror = () => { URL.revokeObjectURL(url); mostrarErro("No pudimos abrir esta foto. Prueba con una imagen JPG o PNG (en iPhone, compártela como JPG)."); };
   img.src = url;
 }
-function estado(q) { $("#vazio").hidden = q !== "vazio"; $("#carregando").hidden = q !== "carregando"; $("#resultado").hidden = q !== "resultado"; }
+function estado(q) { $("#ferramenta")?.classList.toggle("vazia", q === "vazio"); $("#vazio").hidden = q !== "vazio"; $("#carregando").hidden = q !== "carregando"; $("#resultado").hidden = q !== "resultado"; }
 async function gerar() {
   if (!foto || gerando) return;
   if (estilo === "personalizado" && pedido.trim().length < 3) { $("#pedido-box").hidden = false; $("#pedido").focus(); return mostrarErro("Escribe qué escenario quieres alrededor de la foto."); }
