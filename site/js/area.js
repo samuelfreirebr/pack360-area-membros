@@ -147,10 +147,12 @@ const podeGerar = () => EU.gerador; // sem teste grátis: só quem comprou
 const valor = s => +String(s).replace(/[^\d,]/g, "").replace(",", ".") || 0;
 const usd = n => "US$ " + n.toFixed(2).replace(".", ",");
 
-// botão de compra: vai direto para o checkout da Cakto (sem janela no meio)
+// botão de compra: vai direto para o checkout da Cakto (sem janela no meio).
+// UTMs: a Cakto grava no pedido e o aviso do WhatsApp mostra "Área de membros" (utm_content = o que comprou).
 function irCheckout(foco) {
   const x = C.extras.find(e => e.chave === foco), alvo = x || C.generador;
-  if (alvo.checkout) location.href = alvo.checkout;
+  const utm = "utm_source=area_miembros&utm_medium=upsell&utm_campaign=area_miembros&utm_content=" + (x ? x.chave : "generador");
+  if (alvo.checkout) location.href = alvo.checkout + (alvo.checkout.includes("?") ? "&" : "?") + utm;
   else aviso(`El enlace de compra de "${x ? x.titulo : "Generador 360"}" estará disponible muy pronto.`);
 }
 document.addEventListener("click", e => {
@@ -305,7 +307,7 @@ const TELAS = {
         <div class="passo"><div class="passo__n">03</div><h3>Descarga y graba</h3><p>Abres el archivo en LightBurn y grabas.</p></div></div></section>
       <section><div class="caixa__topo"><h2>Más ejemplos</h2></div><div class="grade grade--3">
         ${EXEMPLOS.slice(1, 6).map(([n, f, g]) => `<div class="caixa"><div class="caixa__topo"><h2>${n}</h2></div>${antesDepois(f, g, 320)}</div>`).join("")}
-        <div class="caixa" style="display:flex;flex-direction:column;justify-content:center;gap:12px"><h3 style="font-size:1.2rem">¿Listo para cobrar más por cada vaso?</h3><p style="color:var(--muted);font-size:14px">Un vaso con la foto del cliente vale mucho más que un diseño genérico.</p>${btn("Desbloquear por " + C.generador.preco, C.generador.checkout, "verde", "cadeado")}</div></div></section>
+        <div class="caixa" style="display:flex;flex-direction:column;justify-content:center;gap:12px"><h3 style="font-size:1.2rem">¿Listo para cobrar más por cada vaso?</h3><p style="color:var(--muted);font-size:14px">Un vaso con la foto del cliente vale mucho más que un diseño genérico.</p>${btnComprar(C.generador, "Desbloquear por " + C.generador.preco)}</div></div></section>
       ${rodape()}`;
 
     return (EU.gerador ? `<section class="gera-hero"><img class="gera-hero__img" src="img/carga-copo.webp?v=${VER}" alt="">
