@@ -100,7 +100,13 @@ const hoje = () => new Date().toISOString().slice(0, 10);
 const limpa = e => String(e || '').trim().toLowerCase();
 
 const ATIVO = new Set(['paid', 'importado']);
+// Bloqueados para sempre: nenhuma compra (nova, reembolsada ou importada) libera acesso. Mais e-mails: variável BLOQUEADOS.
+const BLOQUEADOS = new Set([
+  'eogh1s@gmail.com', // comprou, reembolsou e comprou de novo para clonar a oferta (17/12/2026)
+  ...(ENV.BLOQUEADOS || '').split(',').map(limpa).filter(Boolean),
+]);
 export function acesso(email) {
+  if (BLOQUEADOS.has(limpa(email))) return null;
   const c = db.clientes[limpa(email)];
   if (!c) return null;
   const ped = Object.values(c.pedidos || {}).filter(p => ATIVO.has(p.status));

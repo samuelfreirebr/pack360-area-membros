@@ -27,6 +27,9 @@ assert.equal(S.acesso('ana@x.com').gerador, false);
 await S.registrarVenda({ event: 'refund', data: venda('1', 'Pack 360 Láser Pro', 'refunded').data });
 assert.equal(S.acesso('ana@x.com'), null);
 assert.equal(S.acesso('ninguem@x.com'), null);
+// e-mail bloqueado nunca entra, mesmo com compra paga
+await S.registrarVenda({ ...corpo, data: { ...corpo.data, id: 'bloq', customer: { email: 'EOGH1S@gmail.com', name: 'X' } } });
+assert.equal(S.acesso('eogh1s@gmail.com'), null);
 // produto de outro funil não libera acesso
 await S.registrarVenda(venda('9', 'Robot HackerBook', 'paid', 'main', 'outro-funil'));
 assert.equal(S.acesso('ana@x.com'), null);
