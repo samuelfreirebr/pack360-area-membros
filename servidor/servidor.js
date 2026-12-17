@@ -266,7 +266,7 @@ async function rotas(req, res) {
   if (p === '/api/fila-whatsapp' && (admin(req) || leitorFila(req))) {
     const linhas = (await fs.readFile(ARQ_FILA, 'utf8').catch(() => '')).split('\n').filter(Boolean);
     const desde = Math.max(0, +url.searchParams.get('desde') || 0);
-    return json(res, 200, { total: linhas.length, eventos: linhas.slice(desde).map(l => JSON.parse(l)) });
+    return json(res, 200, { total: linhas.length, eventos: linhas.slice(desde).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean) });
   }
 
   if (p === '/api/entrar' && req.method === 'POST') {
