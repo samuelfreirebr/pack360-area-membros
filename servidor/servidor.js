@@ -46,12 +46,17 @@ const IDS_GERADOR = (ENV.PRODUTOS_GERADOR || '').split(',').map(s => s.trim()).f
 // ---------- arte 360 (testes de 10/12/2026 em Meu Drive/.../06-UPSELL-GENERADOR/TESTE-ARTE-360) ----------
 // Uma chamada só: a IA já desenha as pontas combinando; a linha fina atrás do copo foi aprovada pelo Samuel.
 // Cenário: volta inteira 1,875:1 (Colección 360), preto no branco. Elegante: faixa 3:1 clara no fundo preto (Leão_360).
+// Vale para qualquer foto: antes só falava em pessoa/animal, e com caminhão a IA inventava sereia e vaqueira (28/12/2026).
+const ASSUNTO = 'the EXACT main subject of the attached photo, whatever it is (person, couple, family, animal, vehicle, logo, building or object)';
+const FIEL = 'Never replace it with something else and never add a person or a big animal that is not in the photo. '
+  + 'Vehicle or object: keep the same model, shape, proportions, parts and camera angle. '
+  + 'Logo or emblem: keep its shapes and lettering exactly as they are. ';
 const CENARIO = c => 'Create a 360-degree wraparound tumbler design for laser engraving, as one wide horizontal panorama. '
   + 'Style: highly detailed black and white scratchboard / woodcut engraving, pure solid black lines, hatching and cross-hatching '
-  + 'on a pure white background, no gray, no gradients, no text, no frame, no logos or brand marks. '
-  + 'MAIN SUBJECT: redraw the EXACT person(s) or animal(s) from the attached photo, large in the CENTER of the panorama, '
-  + 'faces, hair, expression and markings clearly recognizable, in the SAME POSE as in the photo. '
-  + 'The face must stay easy to read: for dark fur, dark hair or dark skin use white highlight lines and keep the eyes bright and clear. '
+  + 'on a pure white background, no gray, no gradients, no frame, no text or logos other than the ones that are the subject itself. '
+  + `MAIN SUBJECT: redraw ${ASSUNTO}, large in the CENTER of the panorama, `
+  + 'clearly recognizable (faces, hair, expression, markings, details), in the SAME POSE as in the photo. ' + FIEL
+  + 'If there is a face, it must stay easy to read: for dark fur, dark hair or dark skin use white highlight lines and keep the eyes bright and clear. '
   + `AROUND THEM: ${c} Fill the whole width like the art around a premium engraved tumbler, with secondary elements smaller and calmer `
   + 'than the subject so the subject stands out. '
   + 'SEAMLESS WRAP: the far left edge and the far right edge must join perfectly when the image is rolled into a cylinder: '
@@ -66,13 +71,13 @@ export const ESTILOS = {
   naturaleza: CENARIO('a nature landscape: mountains, forest, a winding river, sun rays, clouds and birds, wild flowers and grass, calm and grand.'),
   elegante: 'Create a horizontal 360-degree wraparound band design for a laser engraved black stainless tumbler, like a premium '
     + 'engraving: bright white and silver scratchboard engraving with fine hatching and cross-hatching on a PURE BLACK background. '
-    + 'MAIN SUBJECT: the EXACT person(s) or animal(s) from the attached photo, large in the CENTER of the band, from the chest up, '
-    + 'faces, expression, hair and markings clearly recognizable. '
-    + 'AROUND THEM: flowing decorative elements that fit the subject (hair or fur flowing into wind-swept waves, swirling clouds, '
+    + `MAIN SUBJECT: ${ASSUNTO}, large in the CENTER of the band (people and animals from the chest up, anything else complete), `
+    + 'clearly recognizable (faces, expression, hair, markings, details). ' + FIEL
+    + 'AROUND THEM: flowing decorative elements that fit the subject (for people and animals, hair or fur flowing into wind-swept waves, swirling clouds, '
     + 'leaves, flowers, stars, birds) streaming outward to the left and to the right and filling the whole width, getting smaller '
     + 'and softer as they go. EDGES: the far left and far right edges fade into pure black so the band joins seamlessly when wrapped. '
     + 'All content stays inside a wide horizontal band in the middle; the top and bottom 12 percent are pure black. '
-    + 'No text, no logos, no frame, no border.',
+    + 'No frame, no border, no text or logos other than the ones that are the subject itself.',
 };
 export const estiloValido = e => e === 'personalizado' || Object.hasOwn(ESTILOS, e) ? e : 'tierno';
 // Personalizado: o cliente escreve o cenário (até 200 letras). Vai entre aspas e só vale como tema do cenário.
@@ -312,7 +317,7 @@ async function rotas(req, res) {
       await guardarArte(a.email, e, r.imagem).catch(x => console.error('arte', x.message));
       console.log('gerado', a.email, e, r.custo); registrar(req, a.email, 'gerou', { estilo: e, ...(e === 'personalizado' && { pedido: limparPedido(pedido) }) });
       return json(res, 200, { imagem: r.imagem, usadas: g.total, estilo: e, prueba: !a.gerador });
-    } catch (e) { console.error(e.message); return json(res, 502, { erro: 'ia' }); }
+    } catch (e) { console.error(e.message); registrar(req, a.email, 'falhou', { estilo: estiloValido(estilo), erro: e.message.slice(0, 200) }); return json(res, 502, { erro: 'ia' }); }
   }
 
   // galeria do cliente: lista e cada arte (só as dele)

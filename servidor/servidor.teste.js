@@ -51,6 +51,8 @@ assert.equal(S.estiloValido('navidad'), 'navidad');
 assert.equal(S.estiloValido('constructor'), 'tierno');
 assert.equal(S.estiloValido(undefined), 'tierno');
 assert.ok(S.ESTILOS.elegante.includes('PURE BLACK') && !S.ESTILOS.tierno.includes('PURE BLACK'));
+// foto de caminhão, logo ou objeto também vale em todos os estilos
+for (const p of [...Object.values(S.ESTILOS), S.promptDe('personalizado', 'montañas')]) assert.ok(/vehicle, logo/.test(p) && !/person\(s\)/.test(p));
 console.log('ok: estilos');
 
 // personalizado: o texto do cliente entra limpo (sem aspas/quebras) e cortado em 200 letras
