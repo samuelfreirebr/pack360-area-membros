@@ -3,7 +3,7 @@
    Conteúdo (links, textos, preços) fica em conteudo.js.
    ============================================================ */
 const C = CONTEUDO;
-const VER = 61; // subir quando trocar imagem com o mesmo nome. Subir JUNTO os ?v= do index.html (cache de 1 ano)
+const VER = 62; // subir quando trocar imagem com o mesmo nome. Subir JUNTO os ?v= do index.html (cache de 1 ano)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -330,6 +330,7 @@ const TELAS = {
             <label class="pedido" id="pedido-box" ${estilo === "personalizado" ? "" : "hidden"}><span>¿Qué escenario quieres alrededor de la foto?</span>
               <textarea id="pedido" maxlength="200" rows="3" placeholder="Ej.: un taller mecánico con herramientas y autos clásicos">${esc(pedido)}</textarea></label></div>
           <button class="btn btn-escuro btn-bloco" id="btn-gerar" style="margin-top:12px" disabled><span>Generar diseño</span><span class="btn__ico">${ico("gerador")}</span></button>
+          <div class="erro" id="erro-gen" role="alert" hidden></div>
           <div class="dicas">
             <div class="sim">${ico("ok")}Buena luz y la cara bien visible</div><div class="sim">${ico("ok")}La foto original del celular</div>
             <div class="nao">${ico("x")}Fotos borrosas, oscuras o muy lejos</div><div class="nao">${ico("x")}Capturas de pantalla o con filtros</div></div></section>
@@ -338,7 +339,6 @@ const TELAS = {
           <div class="carregando" id="carregando" hidden>${anel(150)}
             <h3>Tu diseño se está creando,<br>espera unos segundos</h3><p class="sub-ia" id="etapa-txt"></p>
             <ol class="etapas-ia" id="etapas-ia">${ETAPAS.map(t => `<li>${t}</li>`).join("")}</ol><div class="pontos"><i></i><i></i><i></i></div></div>
-          <div class="erro" id="erro-gen" role="alert" hidden></div>
           <div id="resultado" hidden>
             <div class="res360"><figure class="mock360"><div class="copo3d" id="copo3d" aria-label="Tu diseño en un vaso girando en 3D"></div><figcaption>Así queda en el vaso · arrastra para girar</figcaption></figure>
               <figure class="arte360"><canvas id="c-arte"></canvas><figcaption>Diseño 360°: da la vuelta completa al vaso</figcaption></figure></div>
@@ -533,7 +533,7 @@ function etapa(k) {
   lis.forEach((li, i) => li.className = i < k ? "feita" : i === k ? "ativa" : "");
   $("#etapa-txt").textContent = k < ETAPAS.length ? ETAPAS[k] + "…" : "¡Listo!";
 }
-function mostrarErro(t) { const e = $("#erro-gen"); if (e) { e.textContent = t; e.hidden = false; } }
+function mostrarErro(t) { const e = $("#erro-gen"); if (e) { e.textContent = t; e.hidden = false; e.scrollIntoView({ behavior: "smooth", block: "center" }); } }
 function mostrarFoto() { $("#foto-img").src = foto; $("#foto-sel").hidden = false; $("#subir").hidden = true; $("#btn-gerar").disabled = gerando; passos(); }
 function carregarFoto(f) {
   if (!f) return;
